@@ -7,4 +7,5 @@ import java.util.List;
 public interface EventRepository extends MongoRepository<Event, String> {
     List<Event> findByTitleContainingIgnoreCase(String title);
     List<Event> findByLocationContainingIgnoreCase(String location);
+    List<Event> findByCategoryIgnoreCase(String category);
 }

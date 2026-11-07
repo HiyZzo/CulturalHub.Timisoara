@@ -12,25 +12,27 @@ import java.time.LocalDateTime;
 
 @Data
 @Document(collection = "events")
-
 public class Event {
 
     @Id
     private String id;
 
-    @NotBlank(message = "Titlul este obligatoriu și nu poate fi gol.")
-    @Size(min = 3, max = 100, message = "Titlul trebuie să aibă între 3 și 100 de caractere.")
+    @NotBlank(message = "Titlul este obligatoriu")
+    @Size(min = 3, max = 100, message = "Titlul trebuie să aibă între 3 și 100 de caractere")
     private String title;
 
-    @NotBlank(message = "Descrierea este obligatorie.")
-    private String description;
+    @NotBlank(message = "Categoria este obligatorie")
+    private String category;
 
-    @NotBlank(message = "Locația este obligatorie.")
+    @NotBlank(message = "Locația este obligatorie")
     private String location;
 
-    @NotNull(message = "Data evenimentului este obligatorie.")
-    @FutureOrPresent(message = "Data evenimentului nu poate fi în trecut.")
+    @NotNull(message = "Data este obligatorie")
+    @FutureOrPresent(message = "Data nu poate fi în trecut")
     private LocalDateTime date;
+
+    private String description;
+
     public String getId() {
         return id;
     }
@@ -39,12 +41,36 @@ public class Event {
         this.id = id;
     }
 
-    public String getTitle() {
+    public @NotBlank(message = "Titlul este obligatoriu") @Size(min = 3, max = 100, message = "Titlul trebuie să aibă între 3 și 100 de caractere") String getTitle() {
         return title;
     }
 
-    public void setTitle(String title) {
+    public void setTitle(@NotBlank(message = "Titlul este obligatoriu") @Size(min = 3, max = 100, message = "Titlul trebuie să aibă între 3 și 100 de caractere") String title) {
         this.title = title;
+    }
+
+    public @NotBlank(message = "Categoria este obligatorie") String getCategory() {
+        return category;
+    }
+
+    public void setCategory(@NotBlank(message = "Categoria este obligatorie") String category) {
+        this.category = category;
+    }
+
+    public @NotBlank(message = "Locația este obligatorie") String getLocation() {
+        return location;
+    }
+
+    public void setLocation(@NotBlank(message = "Locația este obligatorie") String location) {
+        this.location = location;
+    }
+
+    public @NotNull(message = "Data este obligatorie") @FutureOrPresent(message = "Data nu poate fi în trecut") LocalDateTime getDate() {
+        return date;
+    }
+
+    public void setDate(@NotNull(message = "Data este obligatorie") @FutureOrPresent(message = "Data nu poate fi în trecut") LocalDateTime date) {
+        this.date = date;
     }
 
     public String getDescription() {
@@ -53,21 +79,5 @@ public class Event {
 
     public void setDescription(String description) {
         this.description = description;
-    }
-
-    public String getLocation() {
-        return location;
-    }
-
-    public void setLocation(String location) {
-        this.location = location;
-    }
-
-    public LocalDateTime getDate() {
-        return date;
-    }
-
-    public void setDate(LocalDateTime date) {
-        this.date = date;
     }
 }
