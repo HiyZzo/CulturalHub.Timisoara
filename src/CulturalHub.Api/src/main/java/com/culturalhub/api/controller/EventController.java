@@ -26,9 +26,18 @@ public class EventController {
 
     @GetMapping("/{id}")
     public Event getEventById(@PathVariable String id) {
-        // AICI AM MODIFICAT: folosim ResourceNotFoundException în loc de RuntimeException
         return eventRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Evenimentul nu a fost găsit cu id-ul: " + id));
+    }
+
+    @GetMapping("/search")
+    public List<Event> searchEventsByTitle(@RequestParam String title) {
+        return eventRepository.findByTitleContainingIgnoreCase(title);
+    }
+
+    @GetMapping("/search/location")
+    public List<Event> searchEventsByLocation(@RequestParam String location) {
+        return eventRepository.findByLocationContainingIgnoreCase(location);
     }
 
     @PostMapping
@@ -44,7 +53,6 @@ public class EventController {
             existingEvent.setLocation(updatedEvent.getLocation());
             existingEvent.setDate(updatedEvent.getDate());
             return eventRepository.save(existingEvent);
-            // ȘI AICI AM MODIFICAT la fel
         }).orElseThrow(() -> new ResourceNotFoundException("Evenimentul nu a fost găsit cu id-ul: " + id));
     }
 
