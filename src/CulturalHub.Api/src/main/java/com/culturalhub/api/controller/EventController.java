@@ -1,7 +1,9 @@
 package com.culturalhub.api.controller;
 
+import com.culturalhub.api.exception.ResourceNotFoundException;
 import com.culturalhub.api.model.Event;
 import com.culturalhub.api.repository.EventRepository;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,24 +25,26 @@ public class EventController {
 
     @GetMapping("/{id}")
     public Event getEventById(@PathVariable String id) {
+        // AICI AM MODIFICAT: folosim ResourceNotFoundException în loc de RuntimeException
         return eventRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Evenimentul nu a fost găsit cu id-ul: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Evenimentul nu a fost găsit cu id-ul: " + id));
     }
 
     @PostMapping
-    public Event createEvent(@RequestBody Event event) {
+    public Event createEvent(@Valid @RequestBody Event event) {
         return eventRepository.save(event);
     }
 
     @PutMapping("/{id}")
-    public Event updateEvent(@PathVariable String id, @RequestBody Event updatedEvent) {
+    public Event updateEvent(@PathVariable String id, @Valid @RequestBody Event updatedEvent) {
         return eventRepository.findById(id).map(existingEvent -> {
             existingEvent.setTitle(updatedEvent.getTitle());
             existingEvent.setDescription(updatedEvent.getDescription());
             existingEvent.setLocation(updatedEvent.getLocation());
             existingEvent.setDate(updatedEvent.getDate());
             return eventRepository.save(existingEvent);
-        }).orElseThrow(() -> new RuntimeException("Evenimentul nu a fost găsit cu id-ul: " + id));
+            // ȘI AICI AM MODIFICAT la fel
+        }).orElseThrow(() -> new ResourceNotFoundException("Evenimentul nu a fost găsit cu id-ul: " + id));
     }
 
     @DeleteMapping("/{id}")
