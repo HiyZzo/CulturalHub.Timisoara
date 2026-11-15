@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Cultural Hub Timișoara - Admin Evenimente</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 30px; background-color: #f4f6f9; color: #333; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px; }
+        .top-bar h1 { color: #2c3e50; margin: 0; }
+        .auth-bar { display: flex; align-items: center; gap: 12px; }
+        .user-badge { background-color: #2c3e50; color: white; padding: 8px 14px; border-radius: 6px; font-size: 14px; font-weight: 600; display: none; }
+        .auth-btn { background-color: #2980b9; width: auto; padding: 10px 18px; font-size: 14px; }
+        .auth-btn:hover { background-color: #2471a3; }
+        .logout-btn { background-color: #7f8c8d; width: auto; padding: 10px 18px; font-size: 14px; display: none; }
+        .logout-btn:hover { background-color: #636e72; }
+        .container { display: flex; gap: 30px; }
+        .card { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); flex: 1; }
+        h2 { color: #34495e; margin-top: 0; }
+        .form-group { margin-bottom: 15px; }
+        .form-row { display: flex; gap: 15px; }
+        .form-row .form-group { flex: 1; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select, textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+        .checkbox-group { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
+        .checkbox-group input { width: auto; }
+        button { background-color: #27ae60; color: white; border: none; padding: 12px 20px; border-radius: 6px; cursor: pointer; font-size: 16px; width: 100%; }
+        button:hover { background-color: #219150; }
+        .cancel-btn { background-color: #7f8c8d; margin-top: 10px; display: none; }
+        .cancel-btn:hover { background-color: #95a5a6; }
+        .event-item { border-left: 4px solid #3498db; background: #fafafa; padding: 15px; margin-bottom: 15px; border-radius: 0 6px 6px 0; position: relative; }
+        .event-item h3 { margin: 0 0 5px 0; color: #2c3e50; }
+        .event-image { width: 100%; height: 160px; object-fit: cover; border-radius: 6px; margin-bottom: 10px; }
+        .badge { background-color: #e1b12c; color: white; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; display: inline-block; margin-right: 5px; }
+        .badge-organizer { background-color: #8e44ad; }
+        .badge-free { background-color: #27ae60; }
+        .badge-paid { background-color: #d35400; }
+        .actions { display: flex; gap: 10px; margin-top: 10px; }
+        .edit-btn { background-color: #f39c12; width: auto; padding: 6px 12px; font-size: 14px; }
+        .edit-btn:hover { background-color: #d35400; }
+        .delete-btn { background-color: #e74c3c; width: auto; padding: 6px 12px; font-size: 14px; }
+        .delete-btn:hover { background-color: #c0392b; }
+        .ticket-link { display: inline-block; margin-top: 8px; color: #2980b9; font-weight: bold; text-decoration: none; }
+        .ticket-link:hover { text-decoration: underline; }
+        .error-message { color: #e74c3c; font-size: 13px; margin-top: 4px; display: none; }
+        .filter-container { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .filter-container input, .filter-container select { border: 2px solid #3498db; font-size: 14px; flex: 1; }
+        .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); align-items: center; justify-content: center; z-index: 1000; }
+        .modal-content { background: white; padding: 25px; border-radius: 10px; width: 100%; max-width: 400px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .modal-header h2 { margin: 0; }
+        .close-modal-btn { background-color: #e74c3c; width: auto; padding: 6px 12px; font-size: 14px; }
+        .close-modal-btn:hover { background-color: #c0392b; }
+        .auth-error { color: #e74c3c; font-size: 14px; margin-bottom: 12px; display: none; }
+        .switch-mode { text-align: center; margin-top: 15px; font-size: 14px; }
+        .switch-mode a { color: #2980b9; font-weight: bold; text-decoration: none; }
+        .switch-mode a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <h1>Cultural Hub Timișoara</h1>
+        <div class="auth-bar">
+            <span id="user-greeting" class="user-badge"></span>
+            <button type="button" id="open-auth-btn" class="auth-btn" onclick="openAuthModal()">Autentificare / Cont nou</button>
+            <button type="button" id="logout-btn" class="logout-btn" onclick="logout()">Deconectare</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="card" id="admin-form-card" style="display: none;">
+            <h2 id="form-title">Adaugă Eveniment Nou</h2>
+            <form id="add-event-form">
+                <input type="hidden" id="event-id">
+
+                <div class="form-group">
+                    <label for="title">Titlu Eveniment</label>
+                    <input type="text" id="title" placeholder="ex: Concert Simfonic de Anul Nou">
+                    <div id="error-title" class="error-message"></div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="organizer">Instituție / Organizator</label>
+                        <select id="organizer">
+                            <option value="">-- Selectează Organizator --</option>
+                            <option value="Filarmonica Banatul">Filarmonica Banatul</option>
+                            <option value="Opera Națională Română">Opera Națională Română</option>
+                            <option value="Teatrul Național Mihai Eminescu">Teatrul Național Mihai Eminescu</option>
+                            <option value="Casa de Cultură a Municipiului">Casa de Cultură a Municipiului</option>
+                            <option value="Muzeul Național al Banatului">Muzeul Național al Banatului</option>
+                            <option value="ONG / Independent">ONG / Independent</option>
+                        </select>
+                        <div id="error-organizer" class="error-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">Categorie</label>
+                        <select id="category">
+                            <option value="">-- Selectează Categorie --</option>
+                            <option value="Muzică">Muzică</option>
+                            <option value="Teatru">Teatru</option>
+                            <option value="Expoziție">Expoziție</option>
+                            <option value="Voluntariat">Voluntariat</option>
+                            <option value="Sport">Sport</option>
+                        </select>
+                        <div id="error-category" class="error-message"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="imageUrl">URL Imagine Poster</label>
+                    <input type="url" id="imageUrl" placeholder="ex: https://site.ro/poster.jpg">
+                    <div id="error-imageUrl" class="error-message"></div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="location">Locație</label>
+                        <input type="text" id="location" placeholder="ex: Sala Capitol">
+                        <div id="error-location" class="error-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="date">Data și Ora</label>
+                        <input type="datetime-local" id="date">
+                        <div id="error-date" class="error-message"></div>
+                    </div>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="isFree" onchange="toggleTicketUrl()">
+                    <label for="isFree" style="margin: 0;">Eveniment cu intrare liberă (Gratuit)</label>
+                </div>
+
+                <div class="form-group" id="ticket-url-group">
+                    <label for="externalTicketUrl">URL Bilet Extern (opțional)</label>
+                    <input type="url" id="externalTicketUrl" placeholder="ex: https://toptickets.ro/event123">
+                    <div id="error-externalTicketUrl" class="error-message"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Descriere</label>
+                    <textarea id="description" rows="3" placeholder="Scurtă descriere a evenimentului..."></textarea>
+                    <div id="error-description" class="error-message"></div>
+                </div>
+
+                <button type="submit" id="submit-btn">Salvează Evenimentul</button>
+                <button type="button" id="cancel-btn" class="cancel-btn" onclick="resetForm()">Anulează Editarea</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Evenimente Stocate (MongoDB)</h2>
+            <div class="filter-container">
+                <input type="text" id="search-input" placeholder="🔍 Caută titlu sau locație..." oninput="filterEvents()">
+                <select id="filter-organizer" onchange="filterEvents()">
+                    <option value="">Toți Organizatorii</option>
+                    <option value="Filarmonica Banatul">Filarmonica Banatul</option>
+                    <option value="Opera Națională Română">Opera Națională Română</option>
+                    <option value="Teatrul Național Mihai Eminescu">Teatrul Național Mihai Eminescu</option>
+                    <option value="Casa de Cultură a Municipiului">Casa de Cultură a Municipiului</option>
+                    <option value="Muzeul Național al Banatului">Muzeul Național al Banatului</option>
+                    <option value="ONG / Independent">ONG / Independent</option>
+                </select>
+                <select id="filter-category" onchange="filterEvents()">
+                    <option value="">Toate Categoriile</option>
+                    <option value="Muzică">Muzică</option>
+                    <option value="Teatru">Teatru</option>
+                    <option value="Expoziție">Expoziție</option>
+                    <option value="Voluntariat">Voluntariat</option>
+                    <option value="Sport">Sport</option>
+                </select>
+            </div>
+            <div id="events-list">
+                <p>Se încarcă evenimentele...</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="auth-modal" class="modal-backdrop">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="auth-modal-title">Autentificare</h2>
+                <button type="button" class="close-modal-btn" onclick="closeAuthModal()">X</button>
+            </div>
+            <form id="auth-form">
+                <div class="form-group" id="fullname-group" style="display: none;">
+                    <label for="auth-fullname">Nume complet</label>
+                    <input type="text" id="auth-fullname" placeholder="ex: Popescu Andrei">
+                </div>
+                <div class="form-group">
+                    <label for="auth-email">Email</label>
+                    <input type="email" id="auth-email" required placeholder="ex: nume@email.ro">
+                </div>
+                <div class="form-group">
+                    <label for="auth-password">Parolă</label>
+                    <input type="password" id="auth-password" required placeholder="Minim 6 caractere">
+                </div>
+                <div id="auth-error" class="auth-error"></div>
+                <button type="submit" id="auth-submit-btn">Intră în cont</button>
+            </form>
+            <div class="switch-mode">
+                <span id="auth-switch-text">Nu ai cont?</span>
+                <a href="#" id="auth-switch-link" onclick="toggleAuthMode(event)">Înregistrează-te</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8081/api/events';
+        const AUTH_URL = 'http://localhost:8081/api/auth';
+        let eventsCache = [];
+        let isRegisterMode = false;
+
+        function isAdmin() {
+            return localStorage.getItem('userRole') === 'ROLE_ADMIN';
+        }
+
+        function getAuthHeaders() {
+            const token = localStorage.getItem('jwtToken');
+            const headers = { 'Content-Type': 'application/json' };
+            if (token) {
+                headers['Authorization'] = `Bearer ${token}`;
+            }
+            return headers;
+        }
+
+        function updateAuthUI() {
+            const token = localStorage.getItem('jwtToken');
+            const role = localStorage.getItem('userRole');
+            const fullName = localStorage.getItem('userName');
+
+            const greetingEl = document.getElementById('user-greeting');
+            const openAuthBtn = document.getElementById('open-auth-btn');
+            const logoutBtn = document.getElementById('logout-btn');
+            const adminCard = document.getElementById('admin-form-card');
+
+            if (token && role) {
+                greetingEl.innerText = `${fullName} (${role.replace('ROLE_', '')})`;
+                greetingEl.style.display = 'inline-block';
+                openAuthBtn.style.display = 'none';
+                logoutBtn.style.display = 'inline-block';
+            } else {
+                greetingEl.style.display = 'none';
+                openAuthBtn.style.display = 'inline-block';
+                logoutBtn.style.display = 'none';
+            }
+
+            adminCard.style.display = isAdmin() ? 'block' : 'none';
+            renderEvents(eventsCache);
+        }
+
+        function openAuthModal() {
+            document.getElementById('auth-modal').style.display = 'flex';
+            hideAuthError();
+        }
+
+        function closeAuthModal() {
+            document.getElementById('auth-modal').style.display = 'none';
+            document.getElementById('auth-form').reset();
+            hideAuthError();
+        }
+
+        function toggleAuthMode(event) {
+            event.preventDefault();
+            isRegisterMode = !isRegisterMode;
+            document.getElementById('auth-modal-title').innerText = isRegisterMode ? 'Creare cont nou' : 'Autentificare';
+            document.getElementById('fullname-group').style.display = isRegisterMode ? 'block' : 'none';
+            document.getElementById('auth-fullname').required = isRegisterMode;
+            document.getElementById('auth-submit-btn').innerText = isRegisterMode ? 'Înregistrează-te' : 'Intră în cont';
+            document.getElementById('auth-switch-text').innerText = isRegisterMode ? 'Ai deja cont?' : 'Nu ai cont?';
+            document.getElementById('auth-switch-link').innerText = isRegisterMode ? 'Autentifică-te' : 'Înregistrează-te';
+            hideAuthError();
+        }
+
+        function showAuthError(message) {
+            const errorDiv = document.getElementById('auth-error');
+            errorDiv.innerText = message;
+            errorDiv.style.display = 'block';
+        }
+
+        function hideAuthError() {
+            const errorDiv = document.getElementById('auth-error');
+            errorDiv.innerText = '';
+            errorDiv.style.display = 'none';
+        }
+
+        document.getElementById('auth-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            hideAuthError();
+
+            const email = document.getElementById('auth-email').value;
+            const password = document.getElementById('auth-password').value;
+            const fullName = document.getElementById('auth-fullname').value;
+
+            const endpoint = isRegisterMode ? `${AUTH_URL}/register` : `${AUTH_URL}/login`;
+            const payload = isRegisterMode ? { fullName, email, password } : { email, password };
+
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    const firstValidationError = Object.values(data)[0];
+                    showAuthError(data.error || firstValidationError || 'Date invalide.');
+                    return;
+                }
+
+                localStorage.setItem('jwtToken', data.token);
+                localStorage.setItem('userRole', data.role);
+                localStorage.setItem('userName', data.fullName);
+
+                closeAuthModal();
+                updateAuthUI();
+            } catch (error) {
+                showAuthError('Nu s-a putut conecta la server.');
+            }
+        });
+
+        function logout() {
+            localStorage.removeItem('jwtToken');
+            localStorage.removeItem('userRole');
+            localStorage.removeItem('userName');
+            resetForm();
+            updateAuthUI();
+        }
+
+        function toggleTicketUrl() {
+            const isFree = document.getElementById('isFree').checked;
+            const ticketGroup = document.getElementById('ticket-url-group');
+            if (isFree) {
+                ticketGroup.style.display = 'none';
+                document.getElementById('externalTicketUrl').value = '';
+            } else {
+                ticketGroup.style.display = 'block';
+            }
+        }
+
+        async function fetchEvents() {
+            try {
+                const response = await fetch(API_URL);
+                eventsCache = await response.json();
+                filterEvents();
+            } catch (error) {
+                document.getElementById('events-list').innerHTML = '<p style="color:red;">Eroare la conectarea cu backend-ul Spring Boot.</p>';
+            }
+        }
+
+        function renderEvents(events) {
+            const eventsListDiv = document.getElementById('events-list');
+            eventsListDiv.innerHTML = '';
+
+            if (events.length === 0) {
+                eventsListDiv.innerHTML = '<p>Niciun eveniment găsit.</p>';
+                return;
+            }
+
+            const showAdminActions = isAdmin();
+
+            events.forEach(event => {
+                const formattedDate = new Date(event.date).toLocaleString('ro-RO');
+                const imageTag = event.imageUrl ? `<img src="${event.imageUrl}" class="event-image" alt="${event.title}">` : '';
+                const freeBadge = event.isFree ? '<span class="badge badge-free">Gratuit</span>' : '<span class="badge badge-paid">Cu bilet</span>';
+                const organizerBadge = event.organizer ? `<span class="badge badge-organizer">${event.organizer}</span>` : '';
+                const ticketLink = (!event.isFree && event.externalTicketUrl) ? `<a href="${event.externalTicketUrl}" target="_blank" class="ticket-link">🎟️ Cumpără Bilet</a>` : '';
+                const adminButtons = showAdminActions ? `
+                    <div class="actions">
+                        <button class="edit-btn" onclick="startEdit('${event.id}')">Editează</button>
+                        <button class="delete-btn" onclick="deleteEvent('${event.id}')">Șterge</button>
+                    </div>
+                ` : '';
+
+                const eventHtml = `
+                    <div class="event-item">
+                        ${imageTag}
+                        <div>
+                            ${organizerBadge}
+                            <span class="badge">${event.category || 'General'}</span>
+                            ${freeBadge}
+                        </div>
+                        <h3>${event.title}</h3>
+                        <p><strong>📍 Locație:</strong> ${event.location}</p>
+                        <p><strong>📅 Dată:</strong> ${formattedDate}</p>
+                        <p>${event.description}</p>
+                        ${ticketLink}
+                        ${adminButtons}
+                    </div>
+                `;
+                eventsListDiv.innerHTML += eventHtml;
+            });
+        }
+
+        function filterEvents() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            const selectedOrganizer = document.getElementById('filter-organizer').value;
+            const selectedCategory = document.getElementById('filter-category').value;
+
+            const filtered = eventsCache.filter(event => {
+                const matchesSearch = event.title.toLowerCase().includes(query) || event.location.toLowerCase().includes(query);
+                const matchesOrganizer = selectedOrganizer === '' || event.organizer === selectedOrganizer;
+                const matchesCategory = selectedCategory === '' || event.category === selectedCategory;
+                return matchesSearch && matchesOrganizer && matchesCategory;
+            });
+            renderEvents(filtered);
+        }
+
+        document.getElementById('add-event-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            clearErrors();
+
+            const eventId = document.getElementById('event-id').value;
+            const eventData = {
+                title: document.getElementById('title').value,
+                organizer: document.getElementById('organizer').value,
+                category: document.getElementById('category').value,
+                imageUrl: document.getElementById('imageUrl').value,
+                location: document.getElementById('location').value,
+                date: document.getElementById('date').value,
+                isFree: document.getElementById('isFree').checked,
+                externalTicketUrl: document.getElementById('externalTicketUrl').value,
+                description: document.getElementById('description').value
+            };
+
+            const isEdit = Boolean(eventId);
+            const url = isEdit ? `${API_URL}/${eventId}` : API_URL;
+            const method = isEdit ? 'PUT' : 'POST';
+
+            try {
+                const response = await fetch(url, {
+                    method: method,
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify(eventData)
+                });
+
+                if (response.ok) {
+                    resetForm();
+                    fetchEvents();
+                } else if (response.status === 400) {
+                    const errors = await response.json();
+                    displayErrors(errors);
+                } else if (response.status === 401 || response.status === 403) {
+                    alert("Nu ai permisiunea de administrator sau sesiunea a expirat.");
+                }
+            } catch (error) {
+                alert("Nu s-a putut trimite request-ul către server!");
+            }
+        });
+
+        function startEdit(id) {
+            const event = eventsCache.find(e => e.id === id);
+            if (!event) return;
+
+            document.getElementById('event-id').value = event.id;
+            document.getElementById('title').value = event.title;
+            document.getElementById('organizer').value = event.organizer || '';
+            document.getElementById('category').value = event.category || '';
+            document.getElementById('imageUrl').value = event.imageUrl || '';
+            document.getElementById('location').value = event.location;
+            document.getElementById('date').value = event.date;
+            document.getElementById('isFree').checked = event.isFree || false;
+            document.getElementById('externalTicketUrl').value = event.externalTicketUrl || '';
+            document.getElementById('description').value = event.description;
+
+            toggleTicketUrl();
+
+            document.getElementById('form-title').innerText = 'Editează Evenimentul';
+            document.getElementById('submit-btn').innerText = 'Actualizează Evenimentul';
+            document.getElementById('cancel-btn').style.display = 'block';
+
+            clearErrors();
+        }
+
+        function resetForm() {
+            document.getElementById('add-event-form').reset();
+            document.getElementById('event-id').value = '';
+            document.getElementById('isFree').checked = false;
+            toggleTicketUrl();
+            document.getElementById('form-title').innerText = 'Adaugă Eveniment Nou';
+            document.getElementById('submit-btn').innerText = 'Salvează Evenimentul';
+            document.getElementById('cancel-btn').style.display = 'none';
+            clearErrors();
+        }
+
+        async function deleteEvent(id) {
+            if (confirm("Sigur dorești să ștergi acest eveniment?")) {
+                const response = await fetch(`${API_URL}/${id}`, {
+                    method: 'DELETE',
+                    headers: getAuthHeaders()
+                });
+                if (response.ok) {
+                    fetchEvents();
+                } else if (response.status === 401 || response.status === 403) {
+                    alert("Nu ai permisiunea de administrator sau sesiunea a expirat.");
+                }
+            }
+        }
+
+        function displayErrors(errors) {
+            for (const [field, message] of Object.entries(errors)) {
+                const errorDiv = document.getElementById(`error-${field}`);
+                if (errorDiv) {
+                    errorDiv.innerText = message;
+                    errorDiv.style.display = 'block';
+                }
+            }
+        }
+
+        function clearErrors() {
+            document.querySelectorAll('.error-message').forEach(el => {
+                el.innerText = '';
+                el.style.display = 'none';
+            });
+        }
+
+        updateAuthUI();
+        fetchEvents();
+    </script>
+</body>
+</html>
