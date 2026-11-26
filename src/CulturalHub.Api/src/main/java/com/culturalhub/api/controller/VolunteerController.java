@@ -4,7 +4,6 @@ import com.culturalhub.api.model.ApplicationStatus;
 import com.culturalhub.api.model.User;
 import com.culturalhub.api.model.VolunteerApplication;
 import com.culturalhub.api.service.VolunteerApplicationService;
-import com.culturalhub.api.service.VolunteerService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.http.HttpStatus;
