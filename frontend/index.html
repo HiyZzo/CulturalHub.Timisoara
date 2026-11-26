@@ -1,158 +1,1050 @@
 <!DOCTYPE html>
-<html lang="ro">
+<html lang="ro" data-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <title>Cultural Hub Timișoara - Admin Evenimente</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cultural Hub Timișoara</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 30px; background-color: #f4f6f9; color: #333; }
-        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px; }
-        .top-bar h1 { color: #2c3e50; margin: 0; }
-        .auth-bar { display: flex; align-items: center; gap: 12px; }
-        .user-badge { background-color: #2c3e50; color: white; padding: 8px 14px; border-radius: 6px; font-size: 14px; font-weight: 600; display: none; }
-        .auth-btn { background-color: #2980b9; width: auto; padding: 10px 18px; font-size: 14px; }
-        .auth-btn:hover { background-color: #2471a3; }
-        .logout-btn { background-color: #7f8c8d; width: auto; padding: 10px 18px; font-size: 14px; display: none; }
-        .logout-btn:hover { background-color: #636e72; }
-        .container { display: flex; gap: 30px; }
-        .card { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); flex: 1; }
-        h2 { color: #34495e; margin-top: 0; }
-        .form-group { margin-bottom: 15px; }
-        .form-row { display: flex; gap: 15px; }
-        .form-row .form-group { flex: 1; }
-        label { display: block; margin-bottom: 5px; font-weight: bold; }
-        input, select, textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
-        .checkbox-group { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
-        .checkbox-group input { width: auto; }
-        button { background-color: #27ae60; color: white; border: none; padding: 12px 20px; border-radius: 6px; cursor: pointer; font-size: 16px; width: 100%; }
-        button:hover { background-color: #219150; }
-        .cancel-btn { background-color: #7f8c8d; margin-top: 10px; display: none; }
-        .cancel-btn:hover { background-color: #95a5a6; }
-        .event-item { border-left: 4px solid #3498db; background: #fafafa; padding: 15px; margin-bottom: 15px; border-radius: 0 6px 6px 0; position: relative; }
-        .event-item h3 { margin: 0 0 5px 0; color: #2c3e50; }
-        .event-image { width: 100%; height: 160px; object-fit: cover; border-radius: 6px; margin-bottom: 10px; }
-        .badge { background-color: #e1b12c; color: white; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; display: inline-block; margin-right: 5px; }
-        .badge-organizer { background-color: #8e44ad; }
-        .badge-free { background-color: #27ae60; }
-        .badge-paid { background-color: #d35400; }
-        .actions { display: flex; gap: 10px; margin-top: 10px; }
-        .edit-btn { background-color: #f39c12; width: auto; padding: 6px 12px; font-size: 14px; }
-        .edit-btn:hover { background-color: #d35400; }
-        .delete-btn { background-color: #e74c3c; width: auto; padding: 6px 12px; font-size: 14px; }
-        .delete-btn:hover { background-color: #c0392b; }
-        .ticket-link { display: inline-block; margin-top: 8px; color: #2980b9; font-weight: bold; text-decoration: none; }
-        .ticket-link:hover { text-decoration: underline; }
-        .error-message { color: #e74c3c; font-size: 13px; margin-top: 4px; display: none; }
-        .filter-container { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
-        .filter-container input, .filter-container select { border: 2px solid #3498db; font-size: 14px; flex: 1; }
-        .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); align-items: center; justify-content: center; z-index: 1000; }
-        .modal-content { background: white; padding: 25px; border-radius: 10px; width: 100%; max-width: 400px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
-        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
-        .modal-header h2 { margin: 0; }
-        .close-modal-btn { background-color: #e74c3c; width: auto; padding: 6px 12px; font-size: 14px; }
-        .close-modal-btn:hover { background-color: #c0392b; }
-        .auth-error { color: #e74c3c; font-size: 14px; margin-bottom: 12px; display: none; }
-        .switch-mode { text-align: center; margin-top: 15px; font-size: 14px; }
-        .switch-mode a { color: #2980b9; font-weight: bold; text-decoration: none; }
-        .switch-mode a:hover { text-decoration: underline; }
+        :root {
+            --bg-primary: #0f0f1a;
+            --bg-secondary: #161625;
+            --bg-card: #1c1c2e;
+            --bg-card-hover: #22223a;
+            --bg-input: #252540;
+            --border-color: #2a2a45;
+            --border-hover: #3d3d60;
+            --text-primary: #e8e8f0;
+            --text-secondary: #9898b0;
+            --text-muted: #6a6a85;
+            --accent-primary: #7c5cfc;
+            --accent-primary-hover: #6a4ae8;
+            --accent-secondary: #22d3ee;
+            --accent-green: #34d399;
+            --accent-orange: #f59e0b;
+            --accent-red: #ef4444;
+            --accent-red-hover: #dc2626;
+            --accent-pink: #f472b6;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.4);
+            --shadow-lg: 0 8px 32px rgba(0,0,0,0.5);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --transition: 0.2s ease;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f0f2f5;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --bg-card-hover: #f8f9fb;
+            --bg-input: #f0f2f5;
+            --border-color: #e0e2e8;
+            --border-hover: #c8cad0;
+            --text-primary: #1a1a2e;
+            --text-secondary: #555570;
+            --text-muted: #8888a0;
+            --accent-primary: #6c4ce8;
+            --accent-primary-hover: #5a3ad0;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+            --shadow-lg: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            backdrop-filter: blur(12px);
+            padding: 0 24px;
+        }
+
+        .header-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+            gap: 16px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text-primary);
+            white-space: nowrap;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .header-nav {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all var(--transition);
+            white-space: nowrap;
+            font-family: inherit;
+        }
+
+        .tab-btn:hover {
+            background: var(--bg-input);
+            color: var(--text-primary);
+        }
+
+        .tab-btn.active {
+            background: var(--accent-primary);
+            color: #fff;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-badge {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+        }
+
+        .user-badge .role-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-secondary);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 18px;
+            font-size: 14px;
+            font-weight: 600;
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all var(--transition);
+            font-family: inherit;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: var(--accent-primary);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-ghost {
+            background: var(--bg-input);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--border-hover);
+            color: var(--text-primary);
+        }
+
+        .btn-danger {
+            background: var(--accent-red);
+            color: #fff;
+        }
+
+        .btn-danger:hover {
+            background: var(--accent-red-hover);
+        }
+
+        .btn-success {
+            background: var(--accent-green);
+            color: #0f0f1a;
+        }
+
+        .btn-success:hover {
+            background: #2bc48a;
+        }
+
+        .btn-warn {
+            background: var(--accent-orange);
+            color: #0f0f1a;
+        }
+
+        .btn-warn:hover {
+            background: #e09000;
+        }
+
+        .btn-sm {
+            padding: 5px 12px;
+            font-size: 12px;
+        }
+
+        .btn-icon {
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            border-radius: 50%;
+            font-size: 18px;
+            background: var(--bg-input);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-icon:hover {
+            border-color: var(--border-hover);
+            color: var(--text-primary);
+            background: var(--bg-card-hover);
+        }
+
+        .main-layout {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+        }
+
+        .sidebar {
+            width: 380px;
+            flex-shrink: 0;
+            display: none;
+            flex-direction: column;
+            gap: 20px;
+            position: sticky;
+            top: 88px;
+            max-height: calc(100vh - 100px);
+            overflow-y: auto;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        .content-area {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            transition: border-color var(--transition);
+        }
+
+        .card:hover {
+            border-color: var(--border-hover);
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-bar input,
+        .filter-bar select {
+            flex: 1;
+            min-width: 180px;
+            padding: 10px 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color var(--transition);
+        }
+
+        .filter-bar input:focus,
+        .filter-bar select:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+        }
+
+        .filter-bar select {
+            cursor: pointer;
+        }
+
+        .btn-reset-filters {
+            padding: 10px 16px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition);
+            font-family: inherit;
+            white-space: nowrap;
+        }
+
+        .btn-reset-filters:hover {
+            border-color: var(--accent-red);
+            color: var(--accent-red);
+        }
+
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        @media (max-width: 1100px) {
+            .events-grid {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                display: none !important;
+            }
+            .main-layout {
+                padding: 16px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-inner {
+                flex-wrap: wrap;
+                height: auto;
+                padding: 12px 0;
+                gap: 8px;
+            }
+            .header-nav {
+                order: 3;
+                width: 100%;
+                justify-content: center;
+            }
+            .filter-bar {
+                flex-direction: column;
+            }
+            .filter-bar input,
+            .filter-bar select {
+                min-width: 100%;
+            }
+        }
+
+        .event-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .event-card:hover {
+            border-color: var(--accent-primary);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg), 0 0 0 1px rgba(124, 92, 252, 0.1);
+        }
+
+        .event-card-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .event-card-fallback {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, var(--bg-input), var(--bg-secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: var(--text-muted);
+        }
+
+        .event-card-body {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .event-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .badge-organizer {
+            background: rgba(124, 92, 252, 0.15);
+            color: var(--accent-primary);
+            border: 1px solid rgba(124, 92, 252, 0.25);
+        }
+
+        .badge-category {
+            background: rgba(34, 211, 238, 0.12);
+            color: var(--accent-secondary);
+            border: 1px solid rgba(34, 211, 238, 0.2);
+        }
+
+        .badge-free {
+            background: rgba(52, 211, 153, 0.12);
+            color: var(--accent-green);
+            border: 1px solid rgba(52, 211, 153, 0.2);
+        }
+
+        .badge-paid {
+            background: rgba(245, 158, 11, 0.12);
+            color: var(--accent-orange);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .badge-pending {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--accent-orange);
+            border: 1px solid rgba(245, 158, 11, 0.25);
+        }
+
+        .badge-approved {
+            background: rgba(52, 211, 153, 0.15);
+            color: var(--accent-green);
+            border: 1px solid rgba(52, 211, 153, 0.25);
+        }
+
+        .badge-rejected {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--accent-red);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+        }
+
+        .event-card-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+
+        .event-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .event-meta-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .event-meta-icon {
+            font-size: 14px;
+            width: 18px;
+            text-align: center;
+        }
+
+        .event-description {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 16px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .event-card-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: auto;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn-save {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 6px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition);
+            font-family: inherit;
+        }
+
+        .btn-save:hover {
+            border-color: var(--accent-pink);
+            color: var(--accent-pink);
+        }
+
+        .btn-save.saved {
+            background: rgba(244, 114, 182, 0.12);
+            border-color: var(--accent-pink);
+            color: var(--accent-pink);
+        }
+
+        .ticket-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            color: var(--accent-secondary);
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: color var(--transition);
+        }
+
+        .ticket-link:hover {
+            color: var(--accent-primary);
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 14px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color var(--transition);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent-primary);
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .error-message {
+            color: var(--accent-red);
+            font-size: 12px;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .application-item {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            padding: 14px;
+            border-radius: var(--radius-md);
+            margin-bottom: 10px;
+            transition: border-color var(--transition);
+        }
+
+        .application-item:hover {
+            border-color: var(--border-hover);
+        }
+
+        .application-item p {
+            margin: 4px 0;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .application-item strong {
+            color: var(--text-primary);
+        }
+
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 28px;
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 440px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .auth-error {
+            color: var(--accent-red);
+            font-size: 13px;
+            margin-bottom: 12px;
+            display: none;
+            background: rgba(239, 68, 68, 0.1);
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .switch-mode {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .switch-mode a {
+            color: var(--accent-primary);
+            font-weight: 700;
+            text-decoration: none;
+            transition: color var(--transition);
+        }
+
+        .switch-mode a:hover {
+            color: var(--accent-secondary);
+        }
+
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+        }
+
+        .toast {
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 20px;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+            box-shadow: var(--shadow-lg);
+            animation: toastIn 0.3s ease;
+            max-width: 400px;
+        }
+
+        .toast-success {
+            background: linear-gradient(135deg, #059669, #34d399);
+        }
+
+        .toast-error {
+            background: linear-gradient(135deg, #dc2626, #ef4444);
+        }
+
+        .toast-warning {
+            background: linear-gradient(135deg, #d97706, #f59e0b);
+        }
+
+        .toast-dismiss {
+            margin-left: auto;
+            background: none;
+            border: none;
+            color: rgba(255,255,255,0.7);
+            cursor: pointer;
+            font-size: 18px;
+            padding: 0 0 0 8px;
+            font-family: inherit;
+        }
+
+        .toast-dismiss:hover {
+            color: #fff;
+        }
+
+        @keyframes toastIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes toastOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+
+        .confirm-modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            z-index: 1500;
+        }
+
+        .confirm-modal-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 28px;
+            border-radius: var(--radius-lg);
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .confirm-modal-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .confirm-modal-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .confirm-modal-text {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+        }
+
+        .confirm-modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(2px);
+            z-index: 900;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .spinner {
+            width: 44px;
+            height: 44px;
+            border: 3px solid var(--border-color);
+            border-top-color: var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 24px;
+            color: var(--text-muted);
+            grid-column: 1 / -1;
+        }
+
+        .empty-state-icon {
+            font-size: 56px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-state-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .empty-state-text {
+            font-size: 14px;
+        }
+
+        .inline-spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--border-color);
+            border-top-color: var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            vertical-align: middle;
+            margin-right: 6px;
+        }
     </style>
 </head>
 <body>
 
-    <div class="top-bar">
-        <h1>Cultural Hub Timișoara</h1>
-        <div class="auth-bar">
-            <span id="user-greeting" class="user-badge"></span>
-            <button type="button" id="open-auth-btn" class="auth-btn" onclick="openAuthModal()">Autentificare / Cont nou</button>
-            <button type="button" id="logout-btn" class="logout-btn" onclick="logout()">Deconectare</button>
+    <header class="header">
+        <div class="header-inner">
+            <div class="logo">
+                <div class="logo-icon">🎭</div>
+                <span>Cultural Hub TM</span>
+            </div>
+            <nav class="header-nav" id="events-tabs" style="display: none;">
+                <button type="button" id="tab-all" class="tab-btn active" onclick="setEventsTab('all')">Toate Evenimentele</button>
+                <button type="button" id="tab-saved" class="tab-btn" onclick="setEventsTab('saved')">❤️ Favoritele Mele (<span id="saved-count">0</span>)</button>
+            </nav>
+            <div class="header-actions">
+                <span id="user-greeting" class="user-badge"><span class="role-dot"></span><span id="user-greeting-text"></span></span>
+                <button type="button" id="open-auth-btn" class="btn btn-primary" onclick="openAuthModal()">Autentificare</button>
+                <button type="button" id="logout-btn" class="btn btn-ghost" style="display:none;" onclick="logout()">Deconectare</button>
+                <button type="button" class="btn-icon" onclick="toggleTheme()" id="theme-toggle-btn" title="Comută tema">🌙</button>
+            </div>
         </div>
-    </div>
+    </header>
 
-    <div class="container">
-        <div class="card" id="admin-form-card" style="display: none;">
-            <h2 id="form-title">Adaugă Eveniment Nou</h2>
-            <form id="add-event-form">
-                <input type="hidden" id="event-id">
-
-                <div class="form-group">
-                    <label for="title">Titlu Eveniment</label>
-                    <input type="text" id="title" placeholder="ex: Concert Simfonic de Anul Nou">
-                    <div id="error-title" class="error-message"></div>
+    <div class="main-layout">
+        <aside class="sidebar" id="sidebar-column">
+            <div class="card" id="admin-form-card" style="display: none;">
+                <div class="card-title">
+                    <span class="card-title-icon" style="background:rgba(124,92,252,0.15);">✏️</span>
+                    <span id="form-title">Adaugă Eveniment Nou</span>
                 </div>
-
-                <div class="form-row">
+                <form id="add-event-form">
+                    <input type="hidden" id="event-id">
                     <div class="form-group">
-                        <label for="organizer">Instituție / Organizator</label>
-                        <select id="organizer">
-                            <option value="">-- Selectează Organizator --</option>
-                            <option value="Filarmonica Banatul">Filarmonica Banatul</option>
-                            <option value="Opera Națională Română">Opera Națională Română</option>
-                            <option value="Teatrul Național Mihai Eminescu">Teatrul Național Mihai Eminescu</option>
-                            <option value="Casa de Cultură a Municipiului">Casa de Cultură a Municipiului</option>
-                            <option value="Muzeul Național al Banatului">Muzeul Național al Banatului</option>
-                            <option value="ONG / Independent">ONG / Independent</option>
-                        </select>
-                        <div id="error-organizer" class="error-message"></div>
+                        <label for="title">Titlu Eveniment</label>
+                        <input type="text" id="title" placeholder="ex: Concert Simfonic de Anul Nou">
+                        <div id="error-title" class="error-message"></div>
                     </div>
-
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="organizer">Organizator</label>
+                            <select id="organizer">
+                                <option value="">-- Selectează --</option>
+                                <option value="Filarmonica Banatul">Filarmonica Banatul</option>
+                                <option value="Opera Națională Română">Opera Națională Română</option>
+                                <option value="Teatrul Național Mihai Eminescu">Teatrul Național Mihai Eminescu</option>
+                                <option value="Casa de Cultură a Municipiului">Casa de Cultură a Municipiului</option>
+                                <option value="Muzeul Național al Banatului">Muzeul Național al Banatului</option>
+                                <option value="ONG / Independent">ONG / Independent</option>
+                            </select>
+                            <div id="error-organizer" class="error-message"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="category">Categorie</label>
+                            <select id="category">
+                                <option value="">-- Selectează --</option>
+                                <option value="Muzică">Muzică</option>
+                                <option value="Teatru">Teatru</option>
+                                <option value="Expoziție">Expoziție</option>
+                                <option value="Voluntariat">Voluntariat</option>
+                                <option value="Sport">Sport</option>
+                            </select>
+                            <div id="error-category" class="error-message"></div>
+                        </div>
+                    </div>
                     <div class="form-group">
-                        <label for="category">Categorie</label>
-                        <select id="category">
-                            <option value="">-- Selectează Categorie --</option>
-                            <option value="Muzică">Muzică</option>
-                            <option value="Teatru">Teatru</option>
-                            <option value="Expoziție">Expoziție</option>
-                            <option value="Voluntariat">Voluntariat</option>
-                            <option value="Sport">Sport</option>
-                        </select>
-                        <div id="error-category" class="error-message"></div>
+                        <label for="imageUrl">URL Imagine Poster</label>
+                        <input type="url" id="imageUrl" placeholder="ex: https://site.ro/poster.jpg">
+                        <div id="error-imageUrl" class="error-message"></div>
                     </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="imageUrl">URL Imagine Poster</label>
-                    <input type="url" id="imageUrl" placeholder="ex: https://site.ro/poster.jpg">
-                    <div id="error-imageUrl" class="error-message"></div>
-                </div>
-
-                <div class="form-row">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="location">Locație</label>
+                            <input type="text" id="location" placeholder="ex: Sala Capitol">
+                            <div id="error-location" class="error-message"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="date">Data și Ora</label>
+                            <input type="datetime-local" id="date">
+                            <div id="error-date" class="error-message"></div>
+                        </div>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="isFree" onchange="toggleTicketUrl()">
+                        <label for="isFree">Eveniment gratuit</label>
+                    </div>
+                    <div class="form-group" id="ticket-url-group">
+                        <label for="externalTicketUrl">URL Bilet Extern (opțional)</label>
+                        <input type="url" id="externalTicketUrl" placeholder="ex: https://toptickets.ro/event123">
+                        <div id="error-externalTicketUrl" class="error-message"></div>
+                    </div>
                     <div class="form-group">
-                        <label for="location">Locație</label>
-                        <input type="text" id="location" placeholder="ex: Sala Capitol">
-                        <div id="error-location" class="error-message"></div>
+                        <label for="description">Descriere</label>
+                        <textarea id="description" rows="3" placeholder="Scurtă descriere a evenimentului..."></textarea>
+                        <div id="error-description" class="error-message"></div>
                     </div>
+                    <button type="submit" id="submit-btn" class="btn btn-primary" style="width:100%;">Salvează Evenimentul</button>
+                    <button type="button" id="cancel-btn" class="btn btn-ghost" style="width:100%;margin-top:8px;display:none;" onclick="resetForm()">Anulează Editarea</button>
+                </form>
+            </div>
 
-                    <div class="form-group">
-                        <label for="date">Data și Ora</label>
-                        <input type="datetime-local" id="date">
-                        <div id="error-date" class="error-message"></div>
+            <div class="card" id="admin-volunteers-card" style="display: none;">
+                <div class="card-title">
+                    <span class="card-title-icon" style="background:rgba(245,158,11,0.15);">📋</span>
+                    Cereri de Voluntariat
+                </div>
+                <div id="admin-applications-list">
+                    <div class="empty-state" style="padding:24px 12px;">
+                        <div class="empty-state-icon" style="font-size:36px;">📭</div>
+                        <div class="empty-state-text">Nu există cereri înregistrate.</div>
                     </div>
                 </div>
+            </div>
 
-                <div class="checkbox-group">
-                    <input type="checkbox" id="isFree" onchange="toggleTicketUrl()">
-                    <label for="isFree" style="margin: 0;">Eveniment cu intrare liberă (Gratuit)</label>
+            <div class="card" id="user-volunteers-card" style="display: none;">
+                <div class="card-title">
+                    <span class="card-title-icon" style="background:rgba(52,211,153,0.15);">🤝</span>
+                    Aplicațiile Mele de Voluntariat
                 </div>
-
-                <div class="form-group" id="ticket-url-group">
-                    <label for="externalTicketUrl">URL Bilet Extern (opțional)</label>
-                    <input type="url" id="externalTicketUrl" placeholder="ex: https://toptickets.ro/event123">
-                    <div id="error-externalTicketUrl" class="error-message"></div>
+                <div id="my-applications-list">
+                    <div class="empty-state" style="padding:24px 12px;">
+                        <div class="empty-state-icon" style="font-size:36px;">📭</div>
+                        <div class="empty-state-text">Nu ai aplicat la niciun eveniment încă.</div>
+                    </div>
                 </div>
+            </div>
+        </aside>
 
-                <div class="form-group">
-                    <label for="description">Descriere</label>
-                    <textarea id="description" rows="3" placeholder="Scurtă descriere a evenimentului..."></textarea>
-                    <div id="error-description" class="error-message"></div>
-                </div>
-
-                <button type="submit" id="submit-btn">Salvează Evenimentul</button>
-                <button type="button" id="cancel-btn" class="cancel-btn" onclick="resetForm()">Anulează Editarea</button>
-            </form>
-        </div>
-
-        <div class="card">
-            <h2>Evenimente Stocate (MongoDB)</h2>
-            <div class="filter-container">
+        <main class="content-area">
+            <div class="filter-bar">
                 <input type="text" id="search-input" placeholder="🔍 Caută titlu sau locație..." oninput="filterEvents()">
                 <select id="filter-organizer" onchange="filterEvents()">
                     <option value="">Toți Organizatorii</option>
@@ -171,18 +1063,23 @@
                     <option value="Voluntariat">Voluntariat</option>
                     <option value="Sport">Sport</option>
                 </select>
+                <button type="button" class="btn-reset-filters" onclick="resetFilters()">✕ Resetează</button>
             </div>
-            <div id="events-list">
-                <p>Se încarcă evenimentele...</p>
+            <div class="events-grid" id="events-list">
+                <div class="empty-state">
+                    <div class="empty-state-icon">⏳</div>
+                    <div class="empty-state-title">Se încarcă...</div>
+                    <div class="empty-state-text">Se preiau evenimentele de pe server.</div>
+                </div>
             </div>
-        </div>
+        </main>
     </div>
 
     <div id="auth-modal" class="modal-backdrop">
         <div class="modal-content">
             <div class="modal-header">
                 <h2 id="auth-modal-title">Autentificare</h2>
-                <button type="button" class="close-modal-btn" onclick="closeAuthModal()">X</button>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="closeAuthModal()">✕</button>
             </div>
             <form id="auth-form">
                 <div class="form-group" id="fullname-group" style="display: none;">
@@ -198,7 +1095,7 @@
                     <input type="password" id="auth-password" required placeholder="Minim 6 caractere">
                 </div>
                 <div id="auth-error" class="auth-error"></div>
-                <button type="submit" id="auth-submit-btn">Intră în cont</button>
+                <button type="submit" id="auth-submit-btn" class="btn btn-primary" style="width:100%;">Intră în cont</button>
             </form>
             <div class="switch-mode">
                 <span id="auth-switch-text">Nu ai cont?</span>
@@ -207,11 +1104,112 @@
         </div>
     </div>
 
+    <div id="volunteer-modal" class="modal-backdrop">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Aplică ca Voluntar</h2>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="closeVolunteerModal()">✕</button>
+            </div>
+            <p id="volunteer-event-title" style="font-weight:700;color:var(--accent-primary);margin-bottom:16px;"></p>
+            <form id="volunteer-form">
+                <input type="hidden" id="volunteer-event-id">
+                <div class="form-group">
+                    <label for="volunteer-motivation">Motivație și disponibilitate</label>
+                    <textarea id="volunteer-motivation" rows="4" required placeholder="Scrie pe scurt de ce dorești să participi..."></textarea>
+                </div>
+                <div id="volunteer-error" class="auth-error"></div>
+                <button type="submit" class="btn btn-success" style="width:100%;">Trimite Aplicația</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="confirm-modal" class="confirm-modal-backdrop">
+        <div class="confirm-modal-content">
+            <div class="confirm-modal-icon">⚠️</div>
+            <div class="confirm-modal-title">Confirmă ștergerea</div>
+            <div class="confirm-modal-text">Sigur dorești să ștergi acest eveniment? Acțiunea este ireversibilă.</div>
+            <div class="confirm-modal-actions">
+                <button type="button" class="btn btn-ghost" onclick="closeConfirmModal()">Anulează</button>
+                <button type="button" class="btn btn-danger" id="confirm-delete-btn">Șterge</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="spinner"></div>
+    </div>
+
+    <div class="toast-container" id="toast-container"></div>
+
     <script>
         const API_URL = 'http://localhost:8081/api/events';
         const AUTH_URL = 'http://localhost:8081/api/auth';
+        const USERS_URL = 'http://localhost:8081/api/users';
+        const VOLUNTEERS_URL = 'http://localhost:8081/api/volunteers';
+
         let eventsCache = [];
+        let savedEventIds = new Set();
+        let myApplicationsMap = new Map();
+        let currentTab = 'all';
         let isRegisterMode = false;
+        let pendingDeleteId = null;
+
+        function showToast(message, type) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            const icons = { success: '✓', error: '✗', warning: '⚠' };
+            toast.innerHTML = `<span>${icons[type] || ''}</span><span>${message}</span><button class="toast-dismiss" onclick="this.parentElement.remove()">✕</button>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.animation = 'toastOut 0.3s ease forwards';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        function showLoading() {
+            document.getElementById('loading-overlay').style.display = 'flex';
+        }
+
+        function hideLoading() {
+            document.getElementById('loading-overlay').style.display = 'none';
+        }
+
+        function openConfirmModal(id) {
+            pendingDeleteId = id;
+            document.getElementById('confirm-modal').style.display = 'flex';
+        }
+
+        function closeConfirmModal() {
+            pendingDeleteId = null;
+            document.getElementById('confirm-modal').style.display = 'none';
+        }
+
+        document.getElementById('confirm-delete-btn').addEventListener('click', async function() {
+            if (!pendingDeleteId) return;
+            const id = pendingDeleteId;
+            closeConfirmModal();
+            await performDelete(id);
+        });
+
+        function initTheme() {
+            const saved = localStorage.getItem('themePreference');
+            const theme = saved || 'dark';
+            document.documentElement.setAttribute('data-theme', theme);
+            document.getElementById('theme-toggle-btn').textContent = theme === 'dark' ? '☀️' : '🌙';
+        }
+
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme');
+            const next = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem('themePreference', next);
+            document.getElementById('theme-toggle-btn').textContent = next === 'dark' ? '☀️' : '🌙';
+        }
+
+        function isLoggedIn() {
+            return Boolean(localStorage.getItem('jwtToken'));
+        }
 
         function isAdmin() {
             return localStorage.getItem('userRole') === 'ROLE_ADMIN';
@@ -226,29 +1224,252 @@
             return headers;
         }
 
-        function updateAuthUI() {
+        async function updateAuthUI() {
             const token = localStorage.getItem('jwtToken');
             const role = localStorage.getItem('userRole');
             const fullName = localStorage.getItem('userName');
 
             const greetingEl = document.getElementById('user-greeting');
+            const greetingText = document.getElementById('user-greeting-text');
             const openAuthBtn = document.getElementById('open-auth-btn');
             const logoutBtn = document.getElementById('logout-btn');
+            const sidebarColumn = document.getElementById('sidebar-column');
             const adminCard = document.getElementById('admin-form-card');
+            const adminVolunteersCard = document.getElementById('admin-volunteers-card');
+            const userVolunteersCard = document.getElementById('user-volunteers-card');
+            const eventsTabs = document.getElementById('events-tabs');
 
             if (token && role) {
-                greetingEl.innerText = `${fullName} (${role.replace('ROLE_', '')})`;
-                greetingEl.style.display = 'inline-block';
+                greetingText.innerText = `${fullName} (${role.replace('ROLE_', '')})`;
+                greetingEl.style.display = 'inline-flex';
                 openAuthBtn.style.display = 'none';
-                logoutBtn.style.display = 'inline-block';
+                logoutBtn.style.display = 'inline-flex';
+                sidebarColumn.style.display = 'flex';
+                eventsTabs.style.display = 'flex';
+
+                await fetchSavedEventIds();
+
+                if (isAdmin()) {
+                    adminCard.style.display = 'block';
+                    adminVolunteersCard.style.display = 'block';
+                    userVolunteersCard.style.display = 'none';
+                    myApplicationsMap.clear();
+                    await fetchAllVolunteerApplications();
+                } else {
+                    adminCard.style.display = 'none';
+                    adminVolunteersCard.style.display = 'none';
+                    userVolunteersCard.style.display = 'block';
+                    await fetchMyApplications();
+                }
             } else {
                 greetingEl.style.display = 'none';
-                openAuthBtn.style.display = 'inline-block';
+                openAuthBtn.style.display = 'inline-flex';
                 logoutBtn.style.display = 'none';
+                sidebarColumn.style.display = 'none';
+                eventsTabs.style.display = 'none';
+                savedEventIds.clear();
+                myApplicationsMap.clear();
+                currentTab = 'all';
+                document.getElementById('tab-all').classList.add('active');
+                document.getElementById('tab-saved').classList.remove('active');
             }
 
-            adminCard.style.display = isAdmin() ? 'block' : 'none';
-            renderEvents(eventsCache);
+            filterEvents();
+        }
+
+        async function fetchSavedEventIds() {
+            if (!isLoggedIn()) return;
+            try {
+                const response = await fetch(`${USERS_URL}/saved-events/ids`, {
+                    headers: getAuthHeaders()
+                });
+                if (response.ok) {
+                    const ids = await response.json();
+                    savedEventIds = new Set(ids);
+                    document.getElementById('saved-count').innerText = savedEventIds.size;
+                }
+            } catch (error) {
+                savedEventIds.clear();
+            }
+        }
+
+        async function toggleSaveEvent(eventId) {
+            if (!isLoggedIn()) {
+                openAuthModal();
+                return;
+            }
+            try {
+                const response = await fetch(`${USERS_URL}/saved-events/${eventId}`, {
+                    method: 'POST',
+                    headers: getAuthHeaders()
+                });
+                if (response.ok) {
+                    const updatedIds = await response.json();
+                    savedEventIds = new Set(updatedIds);
+                    document.getElementById('saved-count').innerText = savedEventIds.size;
+                    filterEvents();
+                }
+            } catch (error) {
+                showToast('Eroare la salvarea evenimentului.', 'error');
+            }
+        }
+
+        function setEventsTab(tab) {
+            currentTab = tab;
+            document.getElementById('tab-all').classList.toggle('active', tab === 'all');
+            document.getElementById('tab-saved').classList.toggle('active', tab === 'saved');
+            filterEvents();
+        }
+
+        function resetFilters() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('filter-organizer').value = '';
+            document.getElementById('filter-category').value = '';
+            filterEvents();
+        }
+
+        function openVolunteerModal(eventId, eventTitle) {
+            if (!isLoggedIn()) {
+                openAuthModal();
+                return;
+            }
+            document.getElementById('volunteer-event-id').value = eventId;
+            document.getElementById('volunteer-event-title').innerText = eventTitle;
+            document.getElementById('volunteer-motivation').value = '';
+            const errorDiv = document.getElementById('volunteer-error');
+            errorDiv.innerText = '';
+            errorDiv.style.display = 'none';
+            document.getElementById('volunteer-modal').style.display = 'flex';
+        }
+
+        function closeVolunteerModal() {
+            document.getElementById('volunteer-modal').style.display = 'none';
+        }
+
+        document.getElementById('volunteer-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const eventId = document.getElementById('volunteer-event-id').value;
+            const motivation = document.getElementById('volunteer-motivation').value;
+            const errorDiv = document.getElementById('volunteer-error');
+
+            try {
+                showLoading();
+                const response = await fetch(`${VOLUNTEERS_URL}/apply/${eventId}`, {
+                    method: 'POST',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({ motivation })
+                });
+
+                const data = await response.json();
+                hideLoading();
+
+                if (!response.ok) {
+                    errorDiv.innerText = data.error || data.motivation || 'Eroare la trimiterea aplicației.';
+                    errorDiv.style.display = 'block';
+                    return;
+                }
+
+                closeVolunteerModal();
+                await fetchMyApplications();
+                filterEvents();
+                showToast('Aplicația ta de voluntariat a fost trimisă cu succes!', 'success');
+            } catch (error) {
+                hideLoading();
+                errorDiv.innerText = 'Nu s-a putut contacta serverul.';
+                errorDiv.style.display = 'block';
+            }
+        });
+
+        async function fetchMyApplications() {
+            if (!isLoggedIn()) return;
+            try {
+                const response = await fetch(`${VOLUNTEERS_URL}/my-applications`, {
+                    headers: getAuthHeaders()
+                });
+                if (response.ok) {
+                    const apps = await response.json();
+                    myApplicationsMap.clear();
+                    apps.forEach(app => myApplicationsMap.set(app.eventId, app.status));
+                    const container = document.getElementById('my-applications-list');
+                    if (apps.length === 0) {
+                        container.innerHTML = '<div class="empty-state" style="padding:24px 12px;"><div class="empty-state-icon" style="font-size:36px;">📭</div><div class="empty-state-text">Nu ai aplicat la niciun eveniment încă.</div></div>';
+                        return;
+                    }
+                    container.innerHTML = apps.map(app => {
+                        const statusClass = `badge-${app.status.toLowerCase()}`;
+                        return `
+                            <div class="application-item">
+                                <div style="display:flex;justify-content:space-between;align-items:center;">
+                                    <strong>${app.eventTitle}</strong>
+                                    <span class="badge ${statusClass}">${app.status}</span>
+                                </div>
+                                <p>${app.motivation}</p>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            } catch (error) {
+                document.getElementById('my-applications-list').innerHTML = '<div class="empty-state" style="padding:24px 12px;"><div class="empty-state-icon" style="font-size:36px;">⚠️</div><div class="empty-state-text">Eroare la încărcarea aplicațiilor.</div></div>';
+            }
+        }
+
+        async function fetchAllVolunteerApplications() {
+            if (!isAdmin()) return;
+            try {
+                const response = await fetch(`${VOLUNTEERS_URL}/applications`, {
+                    headers: getAuthHeaders()
+                });
+                if (response.ok) {
+                    const apps = await response.json();
+                    const container = document.getElementById('admin-applications-list');
+                    if (apps.length === 0) {
+                        container.innerHTML = '<div class="empty-state" style="padding:24px 12px;"><div class="empty-state-icon" style="font-size:36px;">📭</div><div class="empty-state-text">Nu există cereri înregistrate.</div></div>';
+                        return;
+                    }
+                    container.innerHTML = apps.map(app => {
+                        const statusClass = `badge-${app.status.toLowerCase()}`;
+                        const actionButtons = app.status === 'PENDING' ? `
+                            <div style="display:flex;gap:8px;margin-top:10px;">
+                                <button class="btn btn-success btn-sm" onclick="updateVolunteerStatus('${app.id}', 'APPROVED')">Aprobă</button>
+                                <button class="btn btn-danger btn-sm" onclick="updateVolunteerStatus('${app.id}', 'REJECTED')">Respinge</button>
+                            </div>
+                        ` : '';
+                        return `
+                            <div class="application-item">
+                                <div style="display:flex;justify-content:space-between;align-items:center;">
+                                    <strong>${app.userFullName}</strong>
+                                    <span class="badge ${statusClass}">${app.status}</span>
+                                </div>
+                                <p><strong>Eveniment:</strong> ${app.eventTitle}</p>
+                                <p><strong>Email:</strong> ${app.userEmail}</p>
+                                <p><strong>Motivație:</strong> ${app.motivation}</p>
+                                ${actionButtons}
+                            </div>
+                        `;
+                    }).join('');
+                }
+            } catch (error) {
+                document.getElementById('admin-applications-list').innerHTML = '<div class="empty-state" style="padding:24px 12px;"><div class="empty-state-icon" style="font-size:36px;">⚠️</div><div class="empty-state-text">Eroare la încărcarea cererilor.</div></div>';
+            }
+        }
+
+        async function updateVolunteerStatus(applicationId, status) {
+            try {
+                showLoading();
+                const response = await fetch(`${VOLUNTEERS_URL}/applications/${applicationId}/status`, {
+                    method: 'PATCH',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({ status })
+                });
+                hideLoading();
+                if (response.ok) {
+                    showToast(`Cererea a fost ${status === 'APPROVED' ? 'aprobată' : 'respinsă'}.`, 'success');
+                    await fetchAllVolunteerApplications();
+                }
+            } catch (error) {
+                hideLoading();
+                showToast('Nu s-a putut actualiza statusul cererii.', 'error');
+            }
         }
 
         function openAuthModal() {
@@ -298,6 +1519,7 @@
             const payload = isRegisterMode ? { fullName, email, password } : { email, password };
 
             try {
+                showLoading();
                 const response = await fetch(endpoint, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -305,6 +1527,7 @@
                 });
 
                 const data = await response.json();
+                hideLoading();
 
                 if (!response.ok) {
                     const firstValidationError = Object.values(data)[0];
@@ -317,8 +1540,10 @@
                 localStorage.setItem('userName', data.fullName);
 
                 closeAuthModal();
-                updateAuthUI();
+                await updateAuthUI();
+                showToast(`Bun venit, ${data.fullName}!`, 'success');
             } catch (error) {
+                hideLoading();
                 showAuthError('Nu s-a putut conecta la server.');
             }
         });
@@ -329,6 +1554,7 @@
             localStorage.removeItem('userName');
             resetForm();
             updateAuthUI();
+            showToast('Te-ai deconectat cu succes.', 'success');
         }
 
         function toggleTicketUrl() {
@@ -344,12 +1570,26 @@
 
         async function fetchEvents() {
             try {
+                showLoading();
                 const response = await fetch(API_URL);
                 eventsCache = await response.json();
+                hideLoading();
                 filterEvents();
             } catch (error) {
-                document.getElementById('events-list').innerHTML = '<p style="color:red;">Eroare la conectarea cu backend-ul Spring Boot.</p>';
+                hideLoading();
+                document.getElementById('events-list').innerHTML = '<div class="empty-state"><div class="empty-state-icon">🔌</div><div class="empty-state-title">Eroare de conexiune</div><div class="empty-state-text">Nu s-a putut contacta serverul. Verifică dacă backend-ul rulează.</div></div>';
             }
+        }
+
+        function getCategoryIcon(category) {
+            const icons = {
+                'Muzică': '🎵',
+                'Teatru': '🎭',
+                'Expoziție': '🖼️',
+                'Voluntariat': '🤝',
+                'Sport': '⚽'
+            };
+            return icons[category] || '📌';
         }
 
         function renderEvents(events) {
@@ -357,42 +1597,100 @@
             eventsListDiv.innerHTML = '';
 
             if (events.length === 0) {
-                eventsListDiv.innerHTML = '<p>Niciun eveniment găsit.</p>';
+                const isFilterActive = document.getElementById('search-input').value || document.getElementById('filter-organizer').value || document.getElementById('filter-category').value;
+                const isSavedTab = currentTab === 'saved';
+                let icon = '🔍';
+                let title = 'Niciun eveniment găsit';
+                let text = 'Încearcă să ajustezi filtrele de căutare.';
+                if (isSavedTab) {
+                    icon = '💜';
+                    title = 'Nicio favorită încă';
+                    text = 'Salvează evenimentele care te interesează apăsând pe butonul ❤️.';
+                } else if (!isFilterActive && eventsCache.length === 0) {
+                    icon = '📅';
+                    title = 'Niciun eveniment disponibil';
+                    text = 'Momentan nu sunt evenimente publicate.';
+                }
+                eventsListDiv.innerHTML = `<div class="empty-state"><div class="empty-state-icon">${icon}</div><div class="empty-state-title">${title}</div><div class="empty-state-text">${text}</div></div>`;
                 return;
             }
 
+            const loggedIn = isLoggedIn();
             const showAdminActions = isAdmin();
 
             events.forEach(event => {
-                const formattedDate = new Date(event.date).toLocaleString('ro-RO');
-                const imageTag = event.imageUrl ? `<img src="${event.imageUrl}" class="event-image" alt="${event.title}">` : '';
+                const formattedDate = new Date(event.date).toLocaleString('ro-RO', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                const imageHtml = event.imageUrl
+                    ? `<img src="${event.imageUrl}" class="event-card-image" alt="${event.title}" onerror="this.outerHTML='<div class=\\'event-card-fallback\\'>${getCategoryIcon(event.category)}</div>'">`
+                    : `<div class="event-card-fallback">${getCategoryIcon(event.category)}</div>`;
+
                 const freeBadge = event.isFree ? '<span class="badge badge-free">Gratuit</span>' : '<span class="badge badge-paid">Cu bilet</span>';
                 const organizerBadge = event.organizer ? `<span class="badge badge-organizer">${event.organizer}</span>` : '';
+                const categoryBadge = `<span class="badge badge-category">${event.category || 'General'}</span>`;
                 const ticketLink = (!event.isFree && event.externalTicketUrl) ? `<a href="${event.externalTicketUrl}" target="_blank" class="ticket-link">🎟️ Cumpără Bilet</a>` : '';
-                const adminButtons = showAdminActions ? `
-                    <div class="actions">
-                        <button class="edit-btn" onclick="startEdit('${event.id}')">Editează</button>
-                        <button class="delete-btn" onclick="deleteEvent('${event.id}')">Șterge</button>
-                    </div>
+
+                const isSaved = savedEventIds.has(event.id);
+                const saveButton = loggedIn ? `
+                    <button class="btn-save ${isSaved ? 'saved' : ''}" onclick="toggleSaveEvent('${event.id}')">
+                        ${isSaved ? '❤️ Salvat' : '🤍 Salvează'}
+                    </button>
                 ` : '';
 
-                const eventHtml = `
-                    <div class="event-item">
-                        ${imageTag}
-                        <div>
+                const safeTitle = event.title.replace(/'/g, "\\'");
+                const existingAppStatus = myApplicationsMap.get(event.id);
+                let volunteerButton = '';
+                if (loggedIn && !showAdminActions && event.category === 'Voluntariat') {
+                    if (existingAppStatus) {
+                        volunteerButton = `<span class="badge badge-${existingAppStatus.toLowerCase()}">Aplicație: ${existingAppStatus}</span>`;
+                    } else {
+                        volunteerButton = `<button class="btn btn-success btn-sm" onclick="openVolunteerModal('${event.id}', '${safeTitle}')">🤝 Aplică</button>`;
+                    }
+                }
+
+                const adminButtons = showAdminActions ? `
+                    <button class="btn btn-warn btn-sm" onclick="startEdit('${event.id}')">✏️ Editează</button>
+                    <button class="btn btn-danger btn-sm" onclick="openConfirmModal('${event.id}')">🗑️ Șterge</button>
+                ` : '';
+
+                const card = document.createElement('div');
+                card.className = 'event-card';
+                card.innerHTML = `
+                    ${imageHtml}
+                    <div class="event-card-body">
+                        <div class="event-badges">
                             ${organizerBadge}
-                            <span class="badge">${event.category || 'General'}</span>
+                            ${categoryBadge}
                             ${freeBadge}
                         </div>
-                        <h3>${event.title}</h3>
-                        <p><strong>📍 Locație:</strong> ${event.location}</p>
-                        <p><strong>📅 Dată:</strong> ${formattedDate}</p>
-                        <p>${event.description}</p>
+                        <div class="event-card-title">${event.title}</div>
+                        <div class="event-meta">
+                            <div class="event-meta-row">
+                                <span class="event-meta-icon">📍</span>
+                                <span>${event.location}</span>
+                            </div>
+                            <div class="event-meta-row">
+                                <span class="event-meta-icon">📅</span>
+                                <span>${formattedDate}</span>
+                            </div>
+                        </div>
+                        <div class="event-description">${event.description}</div>
                         ${ticketLink}
-                        ${adminButtons}
+                        <div class="event-card-actions">
+                            ${saveButton}
+                            ${volunteerButton}
+                            ${adminButtons}
+                        </div>
                     </div>
                 `;
-                eventsListDiv.innerHTML += eventHtml;
+                eventsListDiv.appendChild(card);
             });
         }
 
@@ -402,10 +1700,11 @@
             const selectedCategory = document.getElementById('filter-category').value;
 
             const filtered = eventsCache.filter(event => {
+                const matchesTab = currentTab === 'all' || savedEventIds.has(event.id);
                 const matchesSearch = event.title.toLowerCase().includes(query) || event.location.toLowerCase().includes(query);
                 const matchesOrganizer = selectedOrganizer === '' || event.organizer === selectedOrganizer;
                 const matchesCategory = selectedCategory === '' || event.category === selectedCategory;
-                return matchesSearch && matchesOrganizer && matchesCategory;
+                return matchesTab && matchesSearch && matchesOrganizer && matchesCategory;
             });
             renderEvents(filtered);
         }
@@ -432,23 +1731,27 @@
             const method = isEdit ? 'PUT' : 'POST';
 
             try {
+                showLoading();
                 const response = await fetch(url, {
                     method: method,
                     headers: getAuthHeaders(),
                     body: JSON.stringify(eventData)
                 });
+                hideLoading();
 
                 if (response.ok) {
                     resetForm();
                     fetchEvents();
+                    showToast(isEdit ? 'Evenimentul a fost actualizat!' : 'Evenimentul a fost adăugat!', 'success');
                 } else if (response.status === 400) {
                     const errors = await response.json();
                     displayErrors(errors);
                 } else if (response.status === 401 || response.status === 403) {
-                    alert("Nu ai permisiunea de administrator sau sesiunea a expirat.");
+                    showToast('Nu ai permisiunea de administrator sau sesiunea a expirat.', 'error');
                 }
             } catch (error) {
-                alert("Nu s-a putut trimite request-ul către server!");
+                hideLoading();
+                showToast('Nu s-a putut trimite request-ul către server!', 'error');
             }
         });
 
@@ -474,6 +1777,7 @@
             document.getElementById('cancel-btn').style.display = 'block';
 
             clearErrors();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function resetForm() {
@@ -487,17 +1791,24 @@
             clearErrors();
         }
 
-        async function deleteEvent(id) {
-            if (confirm("Sigur dorești să ștergi acest eveniment?")) {
+        async function performDelete(id) {
+            try {
+                showLoading();
                 const response = await fetch(`${API_URL}/${id}`, {
                     method: 'DELETE',
                     headers: getAuthHeaders()
                 });
+                hideLoading();
                 if (response.ok) {
-                    fetchEvents();
+                    showToast('Evenimentul a fost șters.', 'success');
+                    await fetchSavedEventIds();
+                    await fetchEvents();
                 } else if (response.status === 401 || response.status === 403) {
-                    alert("Nu ai permisiunea de administrator sau sesiunea a expirat.");
+                    showToast('Nu ai permisiunea de administrator sau sesiunea a expirat.', 'error');
                 }
+            } catch (error) {
+                hideLoading();
+                showToast('Eroare la ștergerea evenimentului.', 'error');
             }
         }
 
@@ -518,8 +1829,13 @@
             });
         }
 
-        updateAuthUI();
-        fetchEvents();
+        async function initApp() {
+            initTheme();
+            await fetchEvents();
+            await updateAuthUI();
+        }
+
+        initApp();
     </script>
 </body>
 </html>
