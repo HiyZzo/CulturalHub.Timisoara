@@ -22,6 +22,10 @@ public class VolunteerApplicationService {
     }
 
     public VolunteerApplication applyForEvent(User currentUser, String eventId, String motivation) {
+        if (currentUser.getRole() == Role.ROLE_ADMIN) {
+            throw new IllegalArgumentException("Administratorii nu pot aplica ca voluntari.");
+        }
+
         Event event = eventRepository.findById(eventId)
                 .orElseThrow(() -> new ResourceNotFoundException("Evenimentul nu a fost găsit."));
 
