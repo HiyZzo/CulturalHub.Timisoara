@@ -48,7 +48,7 @@ public class EventController {
         return ResponseEntity.status(HttpStatus.CREATED).body(eventService.createEvent(event));
     }
 
-    @PostMapping("/{id}")
+    @PutMapping("/{id}")
     public ResponseEntity<Event> updateEvent(@PathVariable String id, @Valid @RequestBody Event updateEvent)
     {
         return ResponseEntity.ok(eventService.updateEvent(id,updateEvent));

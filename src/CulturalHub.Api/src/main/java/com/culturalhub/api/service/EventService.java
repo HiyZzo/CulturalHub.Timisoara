@@ -48,6 +48,10 @@ public class EventService {
             criteriaList.add(Criteria.where("organizer").is(organizer));
         }
 
+        if (!criteriaList.isEmpty()) {
+            query.addCriteria(new Criteria().andOperator(criteriaList.toArray(new Criteria[0])));
+        }
+
         long total = mongoTemplate.count(query,Event.class);
 
         query.with(pageable);
@@ -81,10 +85,10 @@ public class EventService {
         return eventRepository.save(existing);
     }
 
-    public void deleteEvent(String id)
-    {
-        if (!eventRepository.existsById(id))
-            throw new ResourceNotFoundException("Evenimentul cu ID-ul \" + id + \" nu a fost găsit.");
+    public void deleteEvent(String id) {
+        if (!eventRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Evenimentul cu ID-ul " + id + " nu a fost găsit.");
+        }
         eventRepository.deleteById(id);
     }
 }
