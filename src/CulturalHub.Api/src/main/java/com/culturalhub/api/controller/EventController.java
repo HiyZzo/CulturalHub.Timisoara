@@ -3,7 +3,14 @@ package com.culturalhub.api.controller;
 import com.culturalhub.api.exception.ResourceNotFoundException;
 import com.culturalhub.api.model.Event;
 import com.culturalhub.api.repository.EventRepository;
+import com.culturalhub.api.service.EventService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -13,57 +20,44 @@ import java.util.List;
 @RequestMapping("/api/events")
 public class EventController {
 
-    private final EventRepository eventRepository;
+    private final EventService eventService;
 
-    public EventController(EventRepository eventRepository) {
-        this.eventRepository = eventRepository;
+    public EventController(EventService eventService) {
+        this.eventService = eventService;
     }
 
     @GetMapping
-    public List<Event> getAllEvents() {
-        return eventRepository.findAll();
+    public ResponseEntity<Page<Event>> getAllEvents(
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) String organizer,
+            @PageableDefault(size = 6,sort = "date", direction = Sort.Direction.ASC) Pageable pageable)
+    {
+        return ResponseEntity.ok(eventService.getFilteredEvents(search, category, organizer, pageable));
     }
 
     @GetMapping("/{id}")
-    public Event getEventById(@PathVariable String id) {
-        return eventRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Evenimentul nu a fost găsit cu id-ul: " + id));
-    }
-
-    @GetMapping("/search")
-    public List<Event> searchEventsByTitle(@RequestParam String title) {
-        return eventRepository.findByTitleContainingIgnoreCase(title);
-    }
-
-    @GetMapping("/search/location")
-    public List<Event> searchEventsByLocation(@RequestParam String location) {
-        return eventRepository.findByLocationContainingIgnoreCase(location);
-    }
-
-    @GetMapping("/search/category")
-    public List<Event> searchEventsByCategory(@RequestParam String category) {
-        return eventRepository.findByCategoryIgnoreCase(category);
+    public ResponseEntity<Event> getEventById(@PathVariable String id)
+    {
+        return ResponseEntity.ok(eventService.getEventById(id));
     }
 
     @PostMapping
-    public Event createEvent(@Valid @RequestBody Event event) {
-        return eventRepository.save(event);
+    public ResponseEntity<Event> createEvent(@Valid @RequestBody Event event)
+    {
+        return ResponseEntity.status(HttpStatus.CREATED).body(eventService.createEvent(event));
     }
 
-    @PutMapping("/{id}")
-    public Event updateEvent(@PathVariable String id, @Valid @RequestBody Event updatedEvent) {
-        return eventRepository.findById(id).map(existingEvent -> {
-            existingEvent.setTitle(updatedEvent.getTitle());
-            existingEvent.setCategory(updatedEvent.getCategory());
-            existingEvent.setDescription(updatedEvent.getDescription());
-            existingEvent.setLocation(updatedEvent.getLocation());
-            existingEvent.setDate(updatedEvent.getDate());
-            return eventRepository.save(existingEvent);
-        }).orElseThrow(() -> new ResourceNotFoundException("Evenimentul nu a fost găsit cu id-ul: " + id));
+    @PostMapping("/{id}")
+    public ResponseEntity<Event> updateEvent(@PathVariable String id, @Valid @RequestBody Event updateEvent)
+    {
+        return ResponseEntity.ok(eventService.updateEvent(id,updateEvent));
     }
 
     @DeleteMapping("/{id}")
-    public void deleteEvent(@PathVariable String id) {
-        eventRepository.deleteById(id);
+    public ResponseEntity<Void> deleteEvent(@PathVariable String id)
+    {
+        eventService.deleteEvent(id);
+        return ResponseEntity.noContent().build();
     }
 }
