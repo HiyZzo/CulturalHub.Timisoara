@@ -5,6 +5,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
@@ -32,6 +34,42 @@ public class Event {
     private LocalDateTime date;
 
     private String description;
+    private String organizer;
+    private String imageUrl;
+    private Boolean isFree;
+    private String externalTicketUrl;
+
+    public String getOrganizer() {
+        return organizer;
+    }
+
+    public void setOrganizer(String organizer) {
+        this.organizer = organizer;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
+    public Boolean getIsFree() {
+        return isFree;
+    }
+
+    public void setIsFree(Boolean free) {
+        isFree = free;
+    }
+
+    public String getExternalTicketUrl() {
+        return externalTicketUrl;
+    }
+
+    public void setExternalTicketUrl(String externalTicketUrl) {
+        this.externalTicketUrl = externalTicketUrl;
+    }
 
     public String getId() {
         return id;
