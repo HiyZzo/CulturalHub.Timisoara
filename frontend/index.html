@@ -916,6 +916,48 @@
             vertical-align: middle;
             margin-right: 6px;
         }
+
+        .pagination-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 24px;
+            padding: 14px 20px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .pagination-btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .pagination-btn:hover:not(:disabled) {
+            background: var(--accent-primary);
+            color: #ffffff;
+            border-color: var(--accent-primary);
+        }
+
+        .pagination-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .pagination-info {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
     </style>
 </head>
 <body>
@@ -1045,8 +1087,8 @@
 
         <main class="content-area">
             <div class="filter-bar">
-                <input type="text" id="search-input" placeholder="🔍 Caută titlu sau locație..." oninput="filterEvents()">
-                <select id="filter-organizer" onchange="filterEvents()">
+                <input type="text" id="search-input" placeholder="🔍 Caută titlu sau locație..." oninput="handleSearchInput()">
+                <select id="filter-organizer" onchange="fetchEvents(0)">
                     <option value="">Toți Organizatorii</option>
                     <option value="Filarmonica Banatul">Filarmonica Banatul</option>
                     <option value="Opera Națională Română">Opera Națională Română</option>
@@ -1055,7 +1097,7 @@
                     <option value="Muzeul Național al Banatului">Muzeul Național al Banatului</option>
                     <option value="ONG / Independent">ONG / Independent</option>
                 </select>
-                <select id="filter-category" onchange="filterEvents()">
+                <select id="filter-category" onchange="fetchEvents(0)">
                     <option value="">Toate Categoriile</option>
                     <option value="Muzică">Muzică</option>
                     <option value="Teatru">Teatru</option>
@@ -1071,6 +1113,11 @@
                     <div class="empty-state-title">Se încarcă...</div>
                     <div class="empty-state-text">Se preiau evenimentele de pe server.</div>
                 </div>
+            </div>
+            <div class="pagination-bar" id="pagination-bar" style="display: none;">
+                <button type="button" class="pagination-btn" id="prev-page-btn" onclick="fetchEvents(paginationState.number - 1)">← Anterior</button>
+                <span class="pagination-info" id="pagination-info">Pagina 1 din 1 (0 evenimente)</span>
+                <button type="button" class="pagination-btn" id="next-page-btn" onclick="fetchEvents(paginationState.number + 1)">Următor →</button>
             </div>
         </main>
     </div>
@@ -1153,6 +1200,14 @@
         let currentTab = 'all';
         let isRegisterMode = false;
         let pendingDeleteId = null;
+        let searchDebounceTimer = null;
+        let paginationState = {
+            number: 0,
+            totalPages: 0,
+            totalElements: 0,
+            first: true,
+            last: true
+        };
 
         function showToast(message, type) {
             const container = document.getElementById('toast-container');
@@ -1318,14 +1373,25 @@
             currentTab = tab;
             document.getElementById('tab-all').classList.toggle('active', tab === 'all');
             document.getElementById('tab-saved').classList.toggle('active', tab === 'saved');
-            filterEvents();
+            if (tab === 'all') {
+                fetchEvents(paginationState.number);
+            } else {
+                filterEvents();
+            }
         }
 
         function resetFilters() {
             document.getElementById('search-input').value = '';
             document.getElementById('filter-organizer').value = '';
             document.getElementById('filter-category').value = '';
-            filterEvents();
+            fetchEvents(0);
+        }
+
+        function handleSearchInput() {
+            clearTimeout(searchDebounceTimer);
+            searchDebounceTimer = setTimeout(() => {
+                fetchEvents(0);
+            }, 300);
         }
 
         function openVolunteerModal(eventId, eventTitle) {
@@ -1568,17 +1634,51 @@
             }
         }
 
-        async function fetchEvents() {
+        async function fetchEvents(page = 0) {
             try {
                 showLoading();
-                const response = await fetch(API_URL);
-                eventsCache = await response.json();
+                const params = new URLSearchParams({
+                    page: page,
+                    size: 6,
+                    sort: 'date,asc'
+                });
+                const search = document.getElementById('search-input').value.trim();
+                const category = document.getElementById('filter-category').value;
+                const organizer = document.getElementById('filter-organizer').value;
+
+                if (search) params.append('search', search);
+                if (category) params.append('category', category);
+                if (organizer) params.append('organizer', organizer);
+
+                const response = await fetch(`${API_URL}?${params.toString()}`);
+                const data = await response.json();
+                eventsCache = data.content || [];
+                paginationState = {
+                    number: data.number ?? 0,
+                    totalPages: data.totalPages ?? 0,
+                    totalElements: data.totalElements ?? 0,
+                    first: data.first ?? true,
+                    last: data.last ?? true
+                };
                 hideLoading();
                 filterEvents();
             } catch (error) {
                 hideLoading();
                 document.getElementById('events-list').innerHTML = '<div class="empty-state"><div class="empty-state-icon">🔌</div><div class="empty-state-title">Eroare de conexiune</div><div class="empty-state-text">Nu s-a putut contacta serverul. Verifică dacă backend-ul rulează.</div></div>';
+                document.getElementById('pagination-bar').style.display = 'none';
             }
+        }
+
+        function renderPagination() {
+            const bar = document.getElementById('pagination-bar');
+            if (currentTab !== 'all' || paginationState.totalPages <= 1) {
+                bar.style.display = 'none';
+                return;
+            }
+            bar.style.display = 'flex';
+            document.getElementById('prev-page-btn').disabled = paginationState.first;
+            document.getElementById('next-page-btn').disabled = paginationState.last;
+            document.getElementById('pagination-info').innerText = `Pagina ${paginationState.number + 1} din ${paginationState.totalPages} (${paginationState.totalElements} evenimente)`;
         }
 
         function getCategoryIcon(category) {
@@ -1694,19 +1794,27 @@
             });
         }
 
-        function filterEvents() {
-            const query = document.getElementById('search-input').value.toLowerCase();
-            const selectedOrganizer = document.getElementById('filter-organizer').value;
-            const selectedCategory = document.getElementById('filter-category').value;
-
-            const filtered = eventsCache.filter(event => {
-                const matchesTab = currentTab === 'all' || savedEventIds.has(event.id);
-                const matchesSearch = event.title.toLowerCase().includes(query) || event.location.toLowerCase().includes(query);
-                const matchesOrganizer = selectedOrganizer === '' || event.organizer === selectedOrganizer;
-                const matchesCategory = selectedCategory === '' || event.category === selectedCategory;
-                return matchesTab && matchesSearch && matchesOrganizer && matchesCategory;
-            });
-            renderEvents(filtered);
+        async function filterEvents() {
+            if (currentTab === 'saved') {
+                document.getElementById('pagination-bar').style.display = 'none';
+                if (isLoggedIn()) {
+                    try {
+                        const response = await fetch(`${USERS_URL}/saved-events`, {
+                            headers: getAuthHeaders()
+                        });
+                        if (response.ok) {
+                            const savedEvents = await response.json();
+                            renderEvents(savedEvents);
+                            return;
+                        }
+                    } catch (e) {}
+                }
+                const savedLocal = eventsCache.filter(event => savedEventIds.has(event.id));
+                renderEvents(savedLocal);
+                return;
+            }
+            renderEvents(eventsCache);
+            renderPagination();
         }
 
         document.getElementById('add-event-form').addEventListener('submit', async function(e) {
