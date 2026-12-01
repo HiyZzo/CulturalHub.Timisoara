@@ -25,12 +25,12 @@ public class JwtService {
         return Keys.hmacShaKeyFor(keyBytes);
     }
 
-    public String generateToken(User user)
-    {
+    public String generateToken(User user) {
+        String roleName = (user.getRole() != null) ? user.getRole().name() : "ROLE_USER";
         return Jwts.builder()
                 .subject(user.getEmail())
-                .claim("role",user.getRole().name())
-                .claim("fullName",user.getFullName())
+                .claim("role", roleName)
+                .claim("fullName", user.getFullName())
                 .issuedAt(new Date(System.currentTimeMillis()))
                 .expiration(new Date(System.currentTimeMillis() + jwtExpiration))
                 .signWith(getSigningKey())
