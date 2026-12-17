@@ -14,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @CrossOrigin(origins = "*")
 @RestController
@@ -46,6 +47,11 @@ public class EventController {
     public ResponseEntity<Event> createEvent(@Valid @RequestBody Event event)
     {
         return ResponseEntity.status(HttpStatus.CREATED).body(eventService.createEvent(event));
+    }
+
+    @GetMapping("/filters")
+    public ResponseEntity<Map<String, List<String>>> getFilters() {
+        return ResponseEntity.ok(eventService.getAvailableFilters());
     }
 
     @PutMapping("/{id}")

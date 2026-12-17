@@ -253,38 +253,33 @@
         }
 
         .main-layout {
-            max-width: 1400px;
+            max-width: 1320px;
             margin: 0 auto;
-            padding: 24px;
-            display: flex;
-            gap: 24px;
-            align-items: flex-start;
-        }
-
-        .sidebar {
-            width: 380px;
-            flex-shrink: 0;
-            display: none;
-            flex-direction: column;
-            gap: 20px;
-            position: sticky;
-            top: 88px;
-            max-height: calc(100vh - 100px);
-            overflow-y: auto;
-        }
-
-        .sidebar::-webkit-scrollbar {
-            width: 4px;
-        }
-
-        .sidebar::-webkit-scrollbar-thumb {
-            background: var(--border-color);
-            border-radius: 4px;
+            padding: 28px 24px;
         }
 
         .content-area {
-            flex: 1;
+            width: 100%;
             min-width: 0;
+        }
+
+        .view-section {
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .centered-view {
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        .centered-view-wide {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .card {
@@ -371,19 +366,22 @@
 
         .events-grid {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: repeat(3, 1fr);
             gap: 20px;
         }
 
-        @media (max-width: 1100px) {
+        @media (max-width: 1024px) {
             .events-grid {
-                grid-template-columns: 1fr;
-            }
-            .sidebar {
-                display: none !important;
+                grid-template-columns: repeat(2, 1fr);
             }
             .main-layout {
-                padding: 16px;
+                padding: 20px 16px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .events-grid {
+                grid-template-columns: 1fr;
             }
         }
 
@@ -971,6 +969,9 @@
             <nav class="header-nav" id="events-tabs" style="display: none;">
                 <button type="button" id="tab-all" class="tab-btn active" onclick="setEventsTab('all')">Toate Evenimentele</button>
                 <button type="button" id="tab-saved" class="tab-btn" onclick="setEventsTab('saved')">❤️ Favoritele Mele (<span id="saved-count">0</span>)</button>
+                <button type="button" id="tab-my-volunteers" class="tab-btn" style="display: none;" onclick="setEventsTab('my-volunteers')">🤝 Voluntariatele Mele</button>
+                <button type="button" id="tab-admin-add" class="tab-btn" style="display: none;" onclick="setEventsTab('admin-add')">➕ Adaugă Eveniment</button>
+                <button type="button" id="tab-admin-volunteers" class="tab-btn" style="display: none;" onclick="setEventsTab('admin-volunteers')">📋 Cereri de Voluntariat</button>
             </nav>
             <div class="header-actions">
                 <span id="user-greeting" class="user-badge"><span class="role-dot"></span><span id="user-greeting-text"></span></span>
@@ -982,142 +983,138 @@
     </header>
 
     <div class="main-layout">
-        <aside class="sidebar" id="sidebar-column">
-            <div class="card" id="admin-form-card" style="display: none;">
-                <div class="card-title">
-                    <span class="card-title-icon" style="background:rgba(124,92,252,0.15);">✏️</span>
-                    <span id="form-title">Adaugă Eveniment Nou</span>
-                </div>
-                <form id="add-event-form">
-                    <input type="hidden" id="event-id">
-                    <div class="form-group">
-                        <label for="title">Titlu Eveniment</label>
-                        <input type="text" id="title" placeholder="ex: Concert Simfonic de Anul Nou">
-                        <div id="error-title" class="error-message"></div>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="organizer">Organizator</label>
-                            <select id="organizer">
-                                <option value="">-- Selectează --</option>
-                                <option value="Filarmonica Banatul">Filarmonica Banatul</option>
-                                <option value="Opera Națională Română">Opera Națională Română</option>
-                                <option value="Teatrul Național Mihai Eminescu">Teatrul Național Mihai Eminescu</option>
-                                <option value="Casa de Cultură a Municipiului">Casa de Cultură a Municipiului</option>
-                                <option value="Muzeul Național al Banatului">Muzeul Național al Banatului</option>
-                                <option value="ONG / Independent">ONG / Independent</option>
-                            </select>
-                            <div id="error-organizer" class="error-message"></div>
-                        </div>
-                        <div class="form-group">
-                            <label for="category">Categorie</label>
-                            <select id="category">
-                                <option value="">-- Selectează --</option>
-                                <option value="Muzică">Muzică</option>
-                                <option value="Teatru">Teatru</option>
-                                <option value="Expoziție">Expoziție</option>
-                                <option value="Voluntariat">Voluntariat</option>
-                                <option value="Sport">Sport</option>
-                            </select>
-                            <div id="error-category" class="error-message"></div>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label for="imageUrl">URL Imagine Poster</label>
-                        <input type="url" id="imageUrl" placeholder="ex: https://site.ro/poster.jpg">
-                        <div id="error-imageUrl" class="error-message"></div>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="location">Locație</label>
-                            <input type="text" id="location" placeholder="ex: Sala Capitol">
-                            <div id="error-location" class="error-message"></div>
-                        </div>
-                        <div class="form-group">
-                            <label for="date">Data și Ora</label>
-                            <input type="datetime-local" id="date">
-                            <div id="error-date" class="error-message"></div>
-                        </div>
-                    </div>
-                    <div class="checkbox-group">
-                        <input type="checkbox" id="isFree" onchange="toggleTicketUrl()">
-                        <label for="isFree">Eveniment gratuit</label>
-                    </div>
-                    <div class="form-group" id="ticket-url-group">
-                        <label for="externalTicketUrl">URL Bilet Extern (opțional)</label>
-                        <input type="url" id="externalTicketUrl" placeholder="ex: https://toptickets.ro/event123">
-                        <div id="error-externalTicketUrl" class="error-message"></div>
-                    </div>
-                    <div class="form-group">
-                        <label for="description">Descriere</label>
-                        <textarea id="description" rows="3" placeholder="Scurtă descriere a evenimentului..."></textarea>
-                        <div id="error-description" class="error-message"></div>
-                    </div>
-                    <button type="submit" id="submit-btn" class="btn btn-primary" style="width:100%;">Salvează Evenimentul</button>
-                    <button type="button" id="cancel-btn" class="btn btn-ghost" style="width:100%;margin-top:8px;display:none;" onclick="resetForm()">Anulează Editarea</button>
-                </form>
-            </div>
-
-            <div class="card" id="admin-volunteers-card" style="display: none;">
-                <div class="card-title">
-                    <span class="card-title-icon" style="background:rgba(245,158,11,0.15);">📋</span>
-                    Cereri de Voluntariat
-                </div>
-                <div id="admin-applications-list">
-                    <div class="empty-state" style="padding:24px 12px;">
-                        <div class="empty-state-icon" style="font-size:36px;">📭</div>
-                        <div class="empty-state-text">Nu există cereri înregistrate.</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="card" id="user-volunteers-card" style="display: none;">
-                <div class="card-title">
-                    <span class="card-title-icon" style="background:rgba(52,211,153,0.15);">🤝</span>
-                    Aplicațiile Mele de Voluntariat
-                </div>
-                <div id="my-applications-list">
-                    <div class="empty-state" style="padding:24px 12px;">
-                        <div class="empty-state-icon" style="font-size:36px;">📭</div>
-                        <div class="empty-state-text">Nu ai aplicat la niciun eveniment încă.</div>
-                    </div>
-                </div>
-            </div>
-        </aside>
-
         <main class="content-area">
-            <div class="filter-bar">
-                <input type="text" id="search-input" placeholder="🔍 Caută titlu sau locație..." oninput="handleSearchInput()">
-                <select id="filter-organizer" onchange="fetchEvents(0)">
-                    <option value="">Toți Organizatorii</option>
-                    <option value="Filarmonica Banatul">Filarmonica Banatul</option>
-                    <option value="Opera Națională Română">Opera Națională Română</option>
-                    <option value="Teatrul Național Mihai Eminescu">Teatrul Național Mihai Eminescu</option>
-                    <option value="Casa de Cultură a Municipiului">Casa de Cultură a Municipiului</option>
-                    <option value="Muzeul Național al Banatului">Muzeul Național al Banatului</option>
-                    <option value="ONG / Independent">ONG / Independent</option>
-                </select>
-                <select id="filter-category" onchange="fetchEvents(0)">
-                    <option value="">Toate Categoriile</option>
-                    <option value="Muzică">Muzică</option>
-                    <option value="Teatru">Teatru</option>
-                    <option value="Expoziție">Expoziție</option>
-                    <option value="Voluntariat">Voluntariat</option>
-                    <option value="Sport">Sport</option>
-                </select>
-                <button type="button" class="btn-reset-filters" onclick="resetFilters()">✕ Resetează</button>
-            </div>
-            <div class="events-grid" id="events-list">
-                <div class="empty-state">
-                    <div class="empty-state-icon">⏳</div>
-                    <div class="empty-state-title">Se încarcă...</div>
-                    <div class="empty-state-text">Se preiau evenimentele de pe server.</div>
+            <div id="view-events" class="view-section">
+                <div class="filter-bar">
+                    <input type="text" id="search-input" placeholder="🔍 Caută titlu sau locație..." oninput="handleSearchInput()">
+                    <select id="filter-organizer" onchange="fetchEvents(0)">
+                        <option value="">Toți Organizatorii</option>
+                    </select>
+                    <select id="filter-category" onchange="fetchEvents(0)">
+                        <option value="">Toate Categoriile</option>
+                    </select>
+                    <button type="button" class="btn-reset-filters" onclick="resetFilters()">✕ Resetează</button>
+                    <button type="button" id="admin-sync-btn" class="btn-reset-filters" style="display: none; background: var(--accent, #2563eb); color: #fff; border-color: transparent;" onclick="runScraperSync()">🔄 Actualizează Evenimente</button>
+                </div>
+                <div class="events-grid" id="events-list">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">⏳</div>
+                        <div class="empty-state-title">Se încarcă...</div>
+                        <div class="empty-state-text">Se preiau evenimentele de pe server.</div>
+                    </div>
+                </div>
+                <div class="pagination-bar" id="pagination-bar" style="display: none;">
+                    <button type="button" class="pagination-btn" id="prev-page-btn" onclick="fetchEvents(paginationState.number - 1)">← Anterior</button>
+                    <span class="pagination-info" id="pagination-info">Pagina 1 din 1 (0 evenimente)</span>
+                    <button type="button" class="pagination-btn" id="next-page-btn" onclick="fetchEvents(paginationState.number + 1)">Următor →</button>
                 </div>
             </div>
-            <div class="pagination-bar" id="pagination-bar" style="display: none;">
-                <button type="button" class="pagination-btn" id="prev-page-btn" onclick="fetchEvents(paginationState.number - 1)">← Anterior</button>
-                <span class="pagination-info" id="pagination-info">Pagina 1 din 1 (0 evenimente)</span>
-                <button type="button" class="pagination-btn" id="next-page-btn" onclick="fetchEvents(paginationState.number + 1)">Următor →</button>
+
+            <div id="view-my-volunteers" class="view-section centered-view" style="display: none;">
+                <div class="card" id="user-volunteers-card">
+                    <div class="card-title">
+                        <span class="card-title-icon" style="background:rgba(52,211,153,0.15);">🤝</span>
+                        Aplicațiile Mele de Voluntariat
+                    </div>
+                    <div id="my-applications-list">
+                        <div class="empty-state" style="padding:24px 12px;">
+                            <div class="empty-state-icon" style="font-size:36px;">📭</div>
+                            <div class="empty-state-text">Nu ai aplicat la niciun eveniment încă.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-admin-add" class="view-section centered-view" style="display: none;">
+                <div class="card" id="admin-form-card">
+                    <div class="card-title">
+                        <span class="card-title-icon" style="background:rgba(124,92,252,0.15);">✏️</span>
+                        <span id="form-title">Adaugă Eveniment Nou</span>
+                    </div>
+                    <form id="add-event-form">
+                        <input type="hidden" id="event-id">
+                        <div class="form-group">
+                            <label for="title">Titlu Eveniment</label>
+                            <input type="text" id="title" placeholder="ex: Concert Simfonic de Anul Nou">
+                            <div id="error-title" class="error-message"></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="organizer">Organizator</label>
+                                <select id="organizer">
+                                    <option value="">-- Selectează --</option>
+                                    <option value="Filarmonica Banatul">Filarmonica Banatul</option>
+                                    <option value="Opera Națională Română">Opera Națională Română</option>
+                                    <option value="Teatrul Național Mihai Eminescu">Teatrul Național Mihai Eminescu</option>
+                                    <option value="Casa de Cultură a Municipiului">Casa de Cultură a Municipiului</option>
+                                    <option value="Muzeul Național al Banatului">Muzeul Național al Banatului</option>
+                                    <option value="ONG / Independent">ONG / Independent</option>
+                                </select>
+                                <div id="error-organizer" class="error-message"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="category">Categorie</label>
+                                <select id="category">
+                                    <option value="">-- Selectează --</option>
+                                    <option value="Muzică">Muzică</option>
+                                    <option value="Teatru">Teatru</option>
+                                    <option value="Expoziție">Expoziție</option>
+                                    <option value="Voluntariat">Voluntariat</option>
+                                    <option value="Sport">Sport</option>
+                                </select>
+                                <div id="error-category" class="error-message"></div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="imageUrl">URL Imagine Poster</label>
+                            <input type="url" id="imageUrl" placeholder="ex: https://site.ro/poster.jpg">
+                            <div id="error-imageUrl" class="error-message"></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="location">Locație</label>
+                                <input type="text" id="location" placeholder="ex: Sala Capitol">
+                                <div id="error-location" class="error-message"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="date">Data și Ora</label>
+                                <input type="datetime-local" id="date">
+                                <div id="error-date" class="error-message"></div>
+                            </div>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="isFree" onchange="toggleTicketUrl()">
+                            <label for="isFree">Eveniment gratuit</label>
+                        </div>
+                        <div class="form-group" id="ticket-url-group">
+                            <label for="externalTicketUrl">URL Bilet Extern (opțional)</label>
+                            <input type="url" id="externalTicketUrl" placeholder="ex: https://toptickets.ro/event123">
+                            <div id="error-externalTicketUrl" class="error-message"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="description">Descriere</label>
+                            <textarea id="description" rows="3" placeholder="Scurtă descriere a evenimentului..."></textarea>
+                            <div id="error-description" class="error-message"></div>
+                        </div>
+                        <button type="submit" id="submit-btn" class="btn btn-primary" style="width:100%;">Salvează Evenimentul</button>
+                        <button type="button" id="cancel-btn" class="btn btn-ghost" style="width:100%;margin-top:8px;display:none;" onclick="resetForm(); setEventsTab('all');">Anulează Editarea</button>
+                    </form>
+                </div>
+            </div>
+
+            <div id="view-admin-volunteers" class="view-section centered-view-wide" style="display: none;">
+                <div class="card" id="admin-volunteers-card">
+                    <div class="card-title">
+                        <span class="card-title-icon" style="background:rgba(245,158,11,0.15);">📋</span>
+                        Cereri de Voluntariat
+                    </div>
+                    <div id="admin-applications-list">
+                        <div class="empty-state" style="padding:24px 12px;">
+                            <div class="empty-state-icon" style="font-size:36px;">📭</div>
+                            <div class="empty-state-text">Nu există cereri înregistrate.</div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </main>
     </div>
@@ -1288,45 +1285,46 @@
             const greetingText = document.getElementById('user-greeting-text');
             const openAuthBtn = document.getElementById('open-auth-btn');
             const logoutBtn = document.getElementById('logout-btn');
-            const sidebarColumn = document.getElementById('sidebar-column');
-            const adminCard = document.getElementById('admin-form-card');
-            const adminVolunteersCard = document.getElementById('admin-volunteers-card');
-            const userVolunteersCard = document.getElementById('user-volunteers-card');
             const eventsTabs = document.getElementById('events-tabs');
+            const tabMyVolunteers = document.getElementById('tab-my-volunteers');
+            const tabAdminAdd = document.getElementById('tab-admin-add');
+            const tabAdminVolunteers = document.getElementById('tab-admin-volunteers');
+            const adminSyncBtn = document.getElementById('admin-sync-btn');
 
             if (token && role) {
                 greetingText.innerText = `${fullName} (${role.replace('ROLE_', '')})`;
                 greetingEl.style.display = 'inline-flex';
                 openAuthBtn.style.display = 'none';
                 logoutBtn.style.display = 'inline-flex';
-                sidebarColumn.style.display = 'flex';
                 eventsTabs.style.display = 'flex';
 
                 await fetchSavedEventIds();
 
                 if (isAdmin()) {
-                    adminCard.style.display = 'block';
-                    adminVolunteersCard.style.display = 'block';
-                    userVolunteersCard.style.display = 'none';
+                    tabAdminAdd.style.display = 'inline-flex';
+                    tabAdminVolunteers.style.display = 'inline-flex';
+                    if (adminSyncBtn) adminSyncBtn.style.display = 'inline-flex';
+                    tabMyVolunteers.style.display = 'none';
                     myApplicationsMap.clear();
                     await fetchAllVolunteerApplications();
                 } else {
-                    adminCard.style.display = 'none';
-                    adminVolunteersCard.style.display = 'none';
-                    userVolunteersCard.style.display = 'block';
+                    tabAdminAdd.style.display = 'none';
+                    tabAdminVolunteers.style.display = 'none';
+                    if (adminSyncBtn) adminSyncBtn.style.display = 'none';
                     await fetchMyApplications();
                 }
             } else {
                 greetingEl.style.display = 'none';
                 openAuthBtn.style.display = 'inline-flex';
                 logoutBtn.style.display = 'none';
-                sidebarColumn.style.display = 'none';
                 eventsTabs.style.display = 'none';
+                tabMyVolunteers.style.display = 'none';
+                tabAdminAdd.style.display = 'none';
+                tabAdminVolunteers.style.display = 'none';
+                if (adminSyncBtn) adminSyncBtn.style.display = 'none';
                 savedEventIds.clear();
                 myApplicationsMap.clear();
-                currentTab = 'all';
-                document.getElementById('tab-all').classList.add('active');
-                document.getElementById('tab-saved').classList.remove('active');
+                setEventsTab('all');
             }
 
             filterEvents();
@@ -1373,9 +1371,18 @@
             currentTab = tab;
             document.getElementById('tab-all').classList.toggle('active', tab === 'all');
             document.getElementById('tab-saved').classList.toggle('active', tab === 'saved');
+            document.getElementById('tab-my-volunteers').classList.toggle('active', tab === 'my-volunteers');
+            document.getElementById('tab-admin-add').classList.toggle('active', tab === 'admin-add');
+            document.getElementById('tab-admin-volunteers').classList.toggle('active', tab === 'admin-volunteers');
+
+            document.getElementById('view-events').style.display = (tab === 'all' || tab === 'saved') ? 'block' : 'none';
+            document.getElementById('view-my-volunteers').style.display = tab === 'my-volunteers' ? 'block' : 'none';
+            document.getElementById('view-admin-add').style.display = tab === 'admin-add' ? 'block' : 'none';
+            document.getElementById('view-admin-volunteers').style.display = tab === 'admin-volunteers' ? 'block' : 'none';
+
             if (tab === 'all') {
                 fetchEvents(paginationState.number);
-            } else {
+            } else if (tab === 'saved') {
                 filterEvents();
             }
         }
@@ -1456,6 +1463,10 @@
                     const apps = await response.json();
                     myApplicationsMap.clear();
                     apps.forEach(app => myApplicationsMap.set(app.eventId, app.status));
+                    const tabMyVolunteers = document.getElementById('tab-my-volunteers');
+                    if (tabMyVolunteers) {
+                        tabMyVolunteers.style.display = (!isAdmin() && apps.length > 0) ? 'inline-flex' : 'none';
+                    }
                     const container = document.getElementById('my-applications-list');
                     if (apps.length === 0) {
                         container.innerHTML = '<div class="empty-state" style="padding:24px 12px;"><div class="empty-state-icon" style="font-size:36px;">📭</div><div class="empty-state-text">Nu ai aplicat la niciun eveniment încă.</div></div>';
@@ -1634,6 +1645,82 @@
             }
         }
 
+        async function runScraperSync() {
+            const btn = document.getElementById('admin-sync-btn');
+            if (!btn) return;
+
+            btn.disabled = true;
+            btn.innerHTML = '⏳ Se sincronizează...';
+
+            try {
+                const response = await fetch('http://localhost:8081/api/admin/scraper/run', {
+                    method: 'POST',
+                    headers: getAuthHeaders()
+                });
+
+                let data = {};
+                try {
+                    data = await response.json();
+                } catch (e) {
+                    data = {};
+                }
+
+                if (response.status === 409) {
+                    showToast(data.summary || 'Sincronizarea este deja în desfășurare.', 'error');
+                    return;
+                }
+
+                if (response.ok && data.success) {
+                    showToast(data.summary || 'Sincronizare finalizată cu succes!', 'success');
+                    await loadDynamicFilters();
+                    await fetchEvents(0);
+                } else {
+                    showToast(data.summary || 'Eroare la sincronizarea evenimentelor.', 'error');
+                }
+            } catch (error) {
+                showToast('Nu s-a putut conecta la server pentru sincronizare.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '🔄 Actualizează Evenimente';
+            }
+        }
+
+        async function loadDynamicFilters() {
+            try {
+                const response = await fetch(`${API_URL}/filters`);
+                if (!response.ok) return;
+                const data = await response.json();
+
+                const organizerSelect = document.getElementById('filter-organizer');
+                const currentOrganizer = organizerSelect.value;
+                organizerSelect.innerHTML = '<option value="">Toți Organizatorii</option>';
+                (data.organizers || []).forEach(org => {
+                    const option = document.createElement('option');
+                    option.value = org;
+                    option.textContent = org;
+                    organizerSelect.appendChild(option);
+                });
+                if (currentOrganizer && (data.organizers || []).includes(currentOrganizer)) {
+                    organizerSelect.value = currentOrganizer;
+                }
+
+                const categorySelect = document.getElementById('filter-category');
+                const currentCategory = categorySelect.value;
+                categorySelect.innerHTML = '<option value="">Toate Categoriile</option>';
+                (data.categories || []).forEach(cat => {
+                    const option = document.createElement('option');
+                    option.value = cat;
+                    option.textContent = cat;
+                    categorySelect.appendChild(option);
+                });
+                if (currentCategory && (data.categories || []).includes(currentCategory)) {
+                    categorySelect.value = currentCategory;
+                }
+            } catch (error) {
+                console.error('Eroare la încărcarea filtrelor dinamice:', error);
+            }
+        }
+
         async function fetchEvents(page = 0) {
             try {
                 showLoading();
@@ -1781,7 +1868,7 @@
                                 <span>${formattedDate}</span>
                             </div>
                         </div>
-                        <div class="event-description">${event.description}</div>
+                        ${event.description ? `<div class="event-description">${event.description}</div>` : ''}
                         ${ticketLink}
                         <div class="event-card-actions">
                             ${saveButton}
@@ -1849,7 +1936,8 @@
 
                 if (response.ok) {
                     resetForm();
-                    fetchEvents();
+                    await loadDynamicFilters();
+                    setEventsTab('all');
                     showToast(isEdit ? 'Evenimentul a fost actualizat!' : 'Evenimentul a fost adăugat!', 'success');
                 } else if (response.status === 400) {
                     const errors = await response.json();
@@ -1876,7 +1964,7 @@
             document.getElementById('date').value = event.date;
             document.getElementById('isFree').checked = event.isFree || false;
             document.getElementById('externalTicketUrl').value = event.externalTicketUrl || '';
-            document.getElementById('description').value = event.description;
+            document.getElementById('description').value = event.description || '';
 
             toggleTicketUrl();
 
@@ -1885,6 +1973,7 @@
             document.getElementById('cancel-btn').style.display = 'block';
 
             clearErrors();
+            setEventsTab('admin-add');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -1909,6 +1998,7 @@
                 hideLoading();
                 if (response.ok) {
                     showToast('Evenimentul a fost șters.', 'success');
+                    await loadDynamicFilters();
                     await fetchSavedEventIds();
                     await fetchEvents();
                 } else if (response.status === 401 || response.status === 403) {
@@ -1939,6 +2029,7 @@
 
         async function initApp() {
             initTheme();
+            await loadDynamicFilters();
             await fetchEvents();
             await updateAuthUI();
         }

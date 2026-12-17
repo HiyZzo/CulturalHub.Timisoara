@@ -15,6 +15,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class EventService {
@@ -24,6 +25,24 @@ public class EventService {
     public EventService(EventRepository eventRepository, MongoTemplate mongoTemplate) {
         this.eventRepository = eventRepository;
         this.mongoTemplate = mongoTemplate;
+    }
+    public Map<String, List<String>> getAvailableFilters() {
+        List<String> categories = mongoTemplate.findDistinct(new Query(), "category", Event.class, String.class)
+                .stream()
+                .filter(s -> s != null && !s.isBlank())
+                .sorted(String.CASE_INSENSITIVE_ORDER)
+                .toList();
+
+        List<String> organizers = mongoTemplate.findDistinct(new Query(), "organizer", Event.class, String.class)
+                .stream()
+                .filter(s -> s != null && !s.isBlank())
+                .sorted(String.CASE_INSENSITIVE_ORDER)
+                .toList();
+
+        return Map.of(
+                "categories", categories,
+                "organizers", organizers
+        );
     }
 
     public Page<Event> getFilteredEvents(String search, String category, String organizer, Pageable pageable)
