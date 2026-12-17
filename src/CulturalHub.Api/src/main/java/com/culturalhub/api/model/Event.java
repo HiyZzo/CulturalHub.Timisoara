@@ -12,6 +12,8 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.LocalDateTime;
 
+@Getter
+@Setter
 @Data
 @Document(collection = "events")
 public class Event {
@@ -38,46 +40,6 @@ public class Event {
     private String imageUrl;
     private Boolean isFree;
     private String externalTicketUrl;
-
-    public String getOrganizer() {
-        return organizer;
-    }
-
-    public void setOrganizer(String organizer) {
-        this.organizer = organizer;
-    }
-
-    public String getImageUrl() {
-        return imageUrl;
-    }
-
-    public void setImageUrl(String imageUrl) {
-        this.imageUrl = imageUrl;
-    }
-
-    public Boolean getIsFree() {
-        return isFree;
-    }
-
-    public void setIsFree(Boolean free) {
-        isFree = free;
-    }
-
-    public String getExternalTicketUrl() {
-        return externalTicketUrl;
-    }
-
-    public void setExternalTicketUrl(String externalTicketUrl) {
-        this.externalTicketUrl = externalTicketUrl;
-    }
-
-    public String getId() {
-        return id;
-    }
-
-    public void setId(String id) {
-        this.id = id;
-    }
 
     public @NotBlank(message = "Titlul este obligatoriu") @Size(min = 3, max = 100, message = "Titlul trebuie să aibă între 3 și 100 de caractere") String getTitle() {
         return title;
@@ -111,11 +73,4 @@ public class Event {
         this.date = date;
     }
 
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
 }
