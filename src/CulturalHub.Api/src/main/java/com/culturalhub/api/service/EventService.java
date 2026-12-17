@@ -10,6 +10,8 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Service;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -66,8 +68,19 @@ public class EventService {
                 .orElseThrow(() -> new ResourceNotFoundException("Evenimentul cu ID-ul " + id + " nu a fost găsit."));
     }
 
-    public Event createEvent(Event event)
-    {
+    public Event createEvent(Event event) {
+        boolean alreadyExists = eventRepository.existsByTitleIgnoreCaseAndDate(
+                event.getTitle().trim(),
+                event.getDate()
+        );
+
+        if (alreadyExists) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Evenimentul există deja: " + event.getTitle()
+            );
+        }
+
         return eventRepository.save(event);
     }
 
